@@ -8,22 +8,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    <!--Barra superior-->
-    <nav class="navbar navbar-expand-lg sticky-top py-1" style="background-color: #FAF8F5">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-3 py-0 my-0" href="index.jsp">
-                <img src="imgStaticas/papitosLogos.png" alt="Logo The Papito's" style="width: 100px; height: 100px; object-fit: contain;">
-                <div class="d-flex flex-column">
-                    <h3 class="mb-0" style="color: #2B1E16; font-family: 'Playfair Display', serif; font-weight: 700; line-height: 1.1;">
-                        The Papito's
-                    </h3>
-                    <span style="color: #c86d51; font-weight: 500; letter-spacing: 0.15em; line-height: 1.2;">
-                        CAFE
-                    </span>
-                </div>
-            </a>
-        </div>
-    </nav>
+    <!--Barra superior -->
+    <div id="barraSuperior" class="sticky-top">
+        <jsp:include page="Plantillas/topBar.jsp" />
+    </div>
     <!--Cuerpo de la pagina -->
     <div class="container-fluid px-0">
         <div class="row g-0" style="min-height: 600px;">
@@ -46,7 +34,7 @@
                             <span>&rarr;</span>
                         </a>
                     </div>
-                    <a href="" class="text-decoration-none pb-1" style="color: #f5ebe0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; border-bottom: 1px solid rgba(245, 235, 224, 0.4);">
+                    <a href="iniciarSesion.jsp" class="text-decoration-none pb-1" style="color: #f5ebe0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; border-bottom: 1px solid rgba(245, 235, 224, 0.4);">
                         Ya tienes cuenta? inicia aqui
                     </a>
                 </div>
