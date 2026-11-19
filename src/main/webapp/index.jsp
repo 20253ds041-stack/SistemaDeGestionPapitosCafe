@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="es">
 <head>
@@ -6,6 +7,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bootstrap demo</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .btn-filtro-cafe {
+            --bs-btn-color: #c86d51;
+            --bs-btn-bg: #FFFFFF;
+            --bs-btn-border-color: rgba(43, 30, 22, 0.15);
+            --bs-btn-hover-color: #3c2a21;
+            --bs-btn-hover-bg: #FFFFFF;
+            --bs-btn-hover-border-color: #3c2a21;
+            --bs-btn-active-color: #FFFFFF;
+            --bs-btn-active-bg: #3c2a21;
+            --bs-btn-active-border-color: #3c2a21;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-filtro-cafe.active:hover {
+            background-color: #3c2a21 !important;
+            color: #FFFFFF !important;
+            border-color: #3c2a21 !important;
+        }
+
+        .btn-filtro-cafe:hover{
+            background-color: #ffffff;
+            color: #3c2a21 !important;
+            border-color: #ffffff;
+        }
+    </style>
 </head>
 <body>
     <!--Barra superior -->
@@ -61,110 +88,65 @@
         </div>
     </div>
     <div class="container-fluid py-5" style="background-color: #fff3df">
-        <div class="text-center" >
-            <h2 style="align-content: center;font-family: 'Playfair Display', serif; font-weight: 700;">Explora nuestro menu</h2>
+        <div class="text-center">
+            <h2 style="font-family: 'Playfair Display', serif; font-weight: 700;">Explora nuestro menu</h2>
         </div>
+
         <div class="d-flex justify-content-center flex-wrap gap-2 my-4">
-            <a href="" class="btn rounded-pill px-4 btn-filtro-cafe active">Todo</a>
-            <a href="" class="btn rounded-pill px-4 btn-filtro-cafe">Café</a>
-            <a href="" class="btn rounded-pill px-4 btn-filtro-cafe">Panadería</a>
+            <a href="${pageContext.request.contextPath}/productos?action=todo"
+               class="btn rounded-pill px-4 btn-filtro-cafe ${empty param.categoria ? 'active' : ''}">Todo</a>
+            <a href="${pageContext.request.contextPath}/productos?action=todo&categoria=cafe"
+               class="btn rounded-pill px-4 btn-filtro-cafe ${param.categoria == 'cafe' ? 'active' : ''}">Café</a>
+            <a href="${pageContext.request.contextPath}/productos?action=todo&categoria=pan"
+               class="btn rounded-pill px-4 btn-filtro-cafe ${param.categoria == 'pan' ? 'active' : ''}">Panadería</a>
         </div>
+
         <div class="container">
             <div class="row g-4">
-                <div class="col-lg-6">
-                    <!--Card de producto // este se repetira dependiendo de la cantidad de products q haya :v-->
-                    <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
-                        <!-- Contenedor de imagen + estado -->
-                        <div class="position-relative">
-                            <img src="imgStaticas/icedCaramel.png" class="w-100" style="height: 280px; object-fit: cover;" alt="Iced Caramel">
+                <c:choose>
+                    <c:when test="${not empty listp}">
+                        <c:forEach var="prod" items="${listp}">
+                            <div class="col-lg-6">
+                                <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+                                    <div class="position-relative">
+                                        <img src="${not empty prod.img ? prod.img : 'imgStaticas/icedCaramel.png'}"
+                                             class="w-100" style="height: 280px; object-fit: cover;"
+                                             alt="${prod.nombre}">
+                                    </div>
 
-                            <!--Estado del producto-->
-                            <div class="rounded-pill position-absolute top-0 start-0 m-3 px-3 py-1 shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #FAF8F5;">
-                                <span class="rounded-circle d-inline-block" style="width: 8px; height: 8px; background-color: #2E7D32;"></span>
-                                <span class="fw-semibold" style="color: #2E7D32; font-size: 0.8rem;">Disponible</span>
-                            </div>
-                        </div>
-
-                        <!--Datos del producto-->
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div>
-                                    <p class="mb-1 text-uppercase" style="color: #c86d51; letter-spacing: 0.15em; font-weight: 600; font-size: 0.75rem;">
-                                        CAFE
-                                    </p>
-                                    <h4 class="mb-0 fw-bold" style="color: #2B1E16; font-family: 'Playfair Display', serif;">
-                                        Iced Caramel Latte
-                                    </h4>
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <p class="mb-1 text-uppercase" style="color: #c86d51; letter-spacing: 0.15em; font-weight: 600; font-size: 0.75rem;">
+                                                    PAPITO'S
+                                                </p>
+                                                <h4 class="mb-0 fw-bold" style="color: #2B1E16; font-family: 'Playfair Display', serif;">
+                                                    <c:out value="${prod.nombre}" />
+                                                </h4>
+                                            </div>
+                                            <h5 class="mb-0 fw-bold mt-2" style="color: #c86d51;">
+                                                $<c:out value="${prod.precio}" />
+                                            </h5>
+                                        </div>
+                                        <p class="text-muted mb-0 mt-2" style="font-size: 0.95rem; line-height: 1.5;">
+                                            <c:out value="${prod.desc}" />
+                                        </p>
+                                    </div>
                                 </div>
-                                <h5 class="mb-0 fw-bold mt-2" style="color: #c86d51;">
-                                    $30.97
-                                </h5>
                             </div>
-                            <p class="text-muted mb-0 mt-2" style="font-size: 0.95rem; line-height: 1.5;">
-                                Espresso intenso sobre hielo, leche fría y salsa de caramelo dulce.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <!--Card de producto // este solo es de prueba para ver como se distribuye-->
-                    <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
-                        <!-- Contenedor de imagen + estado -->
-                        <div class="position-relative">
-                            <img src="imgStaticas/croassantLate.png" class="w-100" style="height: 280px; object-fit: cover;" alt="Iced Caramel">
+                        </c:forEach>
+                    </c:when>
 
-                            <!--Estado del producto-->
-                            <div class="rounded-pill position-absolute top-0 start-0 m-3 px-3 py-1 shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #FAF8F5;">
-                                <span class="rounded-circle d-inline-block" style="width: 8px; height: 8px; background-color: #df7944;"></span>
-                                <span class="fw-semibold" style="color: #b36136; font-size: 0.8rem;">Quedan 3</span>
-                            </div>
+                    <c:otherwise>
+                        <div class="col-12 text-center text-secondary fs-5 py-4">
+                            <c:out value="${mensajeVacio}" default="No hay productos disponibles en el menú." />
                         </div>
-
-                        <!--Datos del producto-->
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div>
-                                    <p class="mb-1 text-uppercase" style="color: #c86d51; letter-spacing: 0.15em; font-weight: 600; font-size: 0.75rem;">
-                                        CAFE
-                                    </p>
-                                    <h4 class="mb-0 fw-bold" style="color: #2B1E16; font-family: 'Playfair Display', serif;">
-                                        Iced Caramel Latte
-                                    </h4>
-                                </div>
-                                <h5 class="mb-0 fw-bold mt-2" style="color: #c86d51;">
-                                    $30.97
-                                </h5>
-                            </div>
-                            <p class="text-muted mb-0 mt-2" style="font-size: 0.95rem; line-height: 1.5;">
-                                Espresso intenso sobre hielo, leche fría y salsa de caramelo dulce.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                    </c:otherwise>
+                </c:choose>
             </div>
-
-        </div>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-<style>
-    .btn-filtro-cafe {
-        color: #c86d51;
-        background-color: #FFFFFF;
-        border: 1px solid rgba(43, 30, 22, 0.15);
-        transition: all 0.2s ease-in-out;
-    }
-
-    .btn-filtro-cafe:hover{
-        background-color: #ffffff;
-        color: #3c2a21 !important;
-        border-color: #ffffff;
-    }
-    .btn-filtro-cafe.active {
-        background-color: #3c2a21;
-        color: #FFFFFF !important;
-        border-color: #3c2a21;
-    }
-</style>

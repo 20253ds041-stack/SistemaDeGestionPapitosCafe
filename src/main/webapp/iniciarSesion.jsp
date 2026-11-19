@@ -41,7 +41,7 @@
                         Iniciar sesión.
                     </h1>
 
-                    <form action="" method="POST">
+                    <form action="WEB-INF/productos.jsp" method="POST">
                         <!-- correo -->
                         <div class="mb-3">
                             <label for="txtEmail" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
