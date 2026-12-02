@@ -46,7 +46,7 @@
 </head>
 <body>
 <div id="barraSuperior" class="sticky-top" style="z-index: 1020;">
-    <jsp:include page="Plantillas/topBar.jsp"/>
+    <jsp:include page="../Plantillas/topBar.jsp"/>
 </div>
 
 <!-- Cuerpo de la página -->

@@ -17,7 +17,7 @@
 <body style="background-color: #FAF8F5;">
 <!-- Barra superior -->
 <div id="barraSuperior" class="sticky-top">
-    <jsp:include page="Plantillas/topBar.jsp" />
+    <jsp:include page="../Plantillas/topBar.jsp" />
 </div>
 
 <div class="container py-5" style="max-width: 900px;">

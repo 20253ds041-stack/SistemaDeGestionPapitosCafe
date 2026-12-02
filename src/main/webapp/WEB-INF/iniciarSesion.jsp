@@ -17,13 +17,13 @@
 <body>
     <!--Barra superior -->
     <div id="barraSuperior" class="sticky-top">
-        <jsp:include page="Plantillas/topBar.jsp" />
+        <jsp:include page="../Plantillas/topBar.jsp" />
     </div>
     <div class="container-fluid px-0 overflow-hidden">
         <div class="row g-0" style="height: calc(100vh - 117px);">
             <!-- imagen /lado izq -->
             <div class="col-lg-5 position-relative h-100">
-                <img src="imgStaticas/icedMatcha.png" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.70);" alt="Iced Matcha">
+                <img src="../imgStaticas/icedMatcha.png" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.70);" alt="Iced Matcha">
                 <div class="position-absolute bottom-0 start-0 p-4 p-lg-5 text-white">
                     <h1 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif; font-size: 2.3rem; line-height: 1.2;">
                         Tu café favorito listo cuando desees.
