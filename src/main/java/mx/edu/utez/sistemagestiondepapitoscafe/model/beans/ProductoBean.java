@@ -1,4 +1,4 @@
-package mx.edu.utez.sistemagestiondepapitoscafe.model;
+package mx.edu.utez.sistemagestiondepapitoscafe.model.beans;
 
 public class ProductoBean {
     private int id;
