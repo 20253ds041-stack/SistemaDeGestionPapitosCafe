@@ -31,11 +31,22 @@
         .opcion-sucursal.activa { background-color: #F7EAE6; }
         .opcion-sucursal .check-icon { display: none; color: #3a7d44; }
         .opcion-sucursal.activa .check-icon { display: inline-block; }
+        .btn-historial {
+            background-color: #fff;
+            color: #3C2A21;
+            border: 1px solid rgba(43, 30, 22, 0.15);
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-historial:hover {
+            background-color: #3C2A21;
+            color: #FAF8F5;
+            border-color: #3C2A21;
+        }
     </style>
 </head>
 <body>
 <div id="barraSuperior" class="sticky-top" style="z-index: 1020;">
-    <jsp:include page="../Plantillas/topBar.jsp"/>
+    <jsp:include page="Plantillas/topBar.jsp"/>
 </div>
 
 <!-- Cuerpo de la página -->
@@ -59,13 +70,28 @@
                     </div>
                 </div>
             </div>
-            <small class="texto-terracota fw-bold text-uppercase" style="letter-spacing: 0.15em;">
-                Buenos días, //usuario
-            </small>
-            <h1 class="fuente-titulo fw-bold display-5 mt-1 mb-2">
-                El mejor café <span class="fst-italic texto-terracota">para ti</span>
-            </h1>
-            <p class="text-muted">Recién preparado. Listo cuando tú lo estés.</p>
+
+            <!-- Encabezado y botón de Historial de pedidos -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+                <div>
+                    <small class="texto-terracota fw-bold text-uppercase" style="letter-spacing: 0.15em;">
+                        Buenos días, //usuario
+                    </small>
+                    <h1 class="fuente-titulo fw-bold display-5 mt-1 mb-2">
+                        El mejor café <span class="fst-italic texto-terracota">para ti</span>
+                    </h1>
+                    <p class="text-muted mb-0">Recién preparado. Listo cuando tú lo estés.</p>
+                </div>
+
+                <div>
+                    <a href="${pageContext.request.contextPath}/pedidos?action=historial"
+                       class="btn btn-historial rounded-4 px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+                       style="font-size: 0.9rem;">
+                        <span>Historial de pedidos</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            </div>
 
             <!-- Pestañas -->
             <div class="d-flex gap-3 border-bottom mt-4 mb-4">
