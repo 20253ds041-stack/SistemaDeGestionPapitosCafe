@@ -14,7 +14,7 @@ import javax.swing.*;
 import java.io.IOException;
 @WebServlet(name = "UsuarioServlet", urlPatterns = {"/usuario"})
 public class UsuarioServlet extends HttpServlet {
-    private final SucursalService sucursalService=new SucursalService();
+    private final SucursalService sucursalService = new SucursalService();
     private static final UsuarioService service = new UsuarioService();
 
     @Override
@@ -32,8 +32,8 @@ public class UsuarioServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/crearCuenta.jsp").forward(req, res);
                 break;
             case "empleado":
-                Lista<SucursalBean>lista=sucursalService.listarSucursales();
-                req.setAttribute("sucursales",lista);
+                Lista<SucursalBean> lista = sucursalService.listarSucursales();
+                req.setAttribute("sucursales", lista);
                 req.getRequestDispatcher("/WEB-INF/agregarEmpleado.jsp").forward(req, res);
                 break;
             case "cerrarSesion":
@@ -44,7 +44,7 @@ public class UsuarioServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                 break;
             default:
-                req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
+                req.getRequestDispatcher("/WEB-INF/productos?action=guest").forward(req, res);
                 break;
         }
     }
@@ -61,7 +61,7 @@ public class UsuarioServlet extends HttpServlet {
 
         switch (accion) {
             case "inicio":
-                irInicio(req,res);
+
                 break;
             case "login":
                 iniciarSesion(req, res);
@@ -148,28 +148,5 @@ public class UsuarioServlet extends HttpServlet {
             req.getRequestDispatcher(vistaDestino).forward(req, res);
         }
     }
-    private void irInicio(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
-        UsuarioBean usuario = (session != null) ? (UsuarioBean) session.getAttribute("usuarioLogueado") : null;
 
-        if (usuario == null || usuario.getRol() == null) {
-            req.getRequestDispatcher("/productos?action=guest").forward(req, res);
-            return;
-        }
-
-        switch (usuario.getRol()) {
-            case "admin":
-                req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
-                break;
-            case "empleado":
-                req.getRequestDispatcher("/WEB-INF/empleado/pedidos.jsp").forward(req, res);
-                break;
-            case "cliente":
-                req.getRequestDispatcher("/productos").forward(req, res);
-                break;
-            default:
-                req.getRequestDispatcher("/productos?action=guest").forward(req, res);
-                break;
-        }
     }
-}

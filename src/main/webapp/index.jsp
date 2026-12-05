@@ -62,7 +62,7 @@
                         <span>&rarr;</span>
                     </a>
                 </div>
-                <a href="${pageContext.request.contextPath}/usuario?action=iniciar" class="text-decoration-none pb-1" style="color: #f5ebe0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; border-bottom: 1px solid rgba(245, 235, 224, 0.4);">
+                <a href="${pageContext.request.contextPath}/usuario?action=iniciarSesion" class="text-decoration-none pb-1" style="color: #f5ebe0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; border-bottom: 1px solid rgba(245, 235, 224, 0.4);">
                     Ya tienes cuenta? inicia aqui
                 </a>
             </div>
