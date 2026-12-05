@@ -8,29 +8,26 @@
     <title>Papito's Café</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        .btn-filtro-cafe {
-            --bs-btn-color: #c86d51;
-            --bs-btn-bg: #FFFFFF;
-            --bs-btn-border-color: rgba(43, 30, 22, 0.15);
-            --bs-btn-hover-color: #3c2a21;
-            --bs-btn-hover-bg: #FFFFFF;
-            --bs-btn-hover-border-color: #3c2a21;
-            --bs-btn-active-color: #FFFFFF;
-            --bs-btn-active-bg: #3c2a21;
-            --bs-btn-active-border-color: #3c2a21;
-            transition: all 0.2s ease-in-out;
+        .tab-btn {
+            display: inline-block;
+            padding: 0.65rem 1.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            background-color: #FFFFFF;
+            color: #3C2A21;
+            border: 1px solid rgba(60, 42, 33, 0.14);
+            transition: all 0.2s ease;
         }
-
-        .btn-filtro-cafe.active:hover {
-            background-color: #3c2a21 !important;
-            color: #FFFFFF !important;
-            border-color: #3c2a21 !important;
+        .tab-btn:hover {
+            background-color: #F3EAE0;
+            color: #2B1E16;
+            border-color: rgba(60, 42, 33, 0.28);
         }
-
-        .btn-filtro-cafe:hover {
-            background-color: #ffffff;
-            color: #3c2a21 !important;
-            border-color: #ffffff;
+        .tab-btn.active {
+            background-color: #3C2A21;
+            color: #FAF8F5;
+            border-color: #3C2A21;
         }
     </style>
 </head>
@@ -90,18 +87,23 @@
 </div>
 
 <!-- Sección del Menú -->
-<div class="container-fluid py-5" style="background-color: #fff3df">
-    <div class="text-center">
-        <h2 style="font-family: 'Playfair Display', serif; font-weight: 700;">Explora nuestro menu</h2>
+<div class="container-fluid py-5" style="background-color: #FAF8F5;">
+    <div class="text-center mb-4">
+        <h2 class="display-5 mb-2" style="font-family: 'Playfair Display', serif; font-weight: 700; color: #3C2A21;">
+            Explora nuestro menú
+        </h2>
+        <p class="text-muted mb-0" style="font-size: 1rem;">
+            Hecho con cariño, servido con calidez.
+        </p>
     </div>
 
-    <div class="d-flex gap-3 border-bottom mt-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 mb-5">
         <a href="${pageContext.request.contextPath}/productos"
            class="tab-btn text-decoration-none ${empty categoriaActiva ? 'active' : ''}">Todos</a>
         <a href="${pageContext.request.contextPath}/productos?categoria=Café"
-           class="tab-btn text-decoration-none ${categoriaActiva == 'Cafe' ? 'active' : ''}">Café</a>
+           class="tab-btn text-decoration-none ${categoriaActiva == 'Café' or categoriaActiva == 'Cafe' ? 'active' : ''}">Café</a>
         <a href="${pageContext.request.contextPath}/productos?categoria=Panadería"
-           class="tab-btn text-decoration-none ${categoriaActiva == 'Panaderia' ? 'active' : ''}">Panadería</a>
+           class="tab-btn text-decoration-none ${categoriaActiva == 'Panadería' or categoriaActiva == 'Panaderia' ? 'active' : ''}">Panadería</a>
     </div>
 
     <div class="container">
@@ -119,7 +121,7 @@
                                         </h5>
                                         <span class="fw-bold fs-5" style="color: #c86d51;">
                                                 $${p.precio}
-                                            </span>
+                                        </span>
                                     </div>
                                     <p class="card-text text-muted small flex-grow-1 mb-3">
                                             ${p.desc}

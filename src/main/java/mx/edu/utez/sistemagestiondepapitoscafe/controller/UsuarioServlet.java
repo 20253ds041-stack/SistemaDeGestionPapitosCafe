@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.BaristaService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.ProductoService;
@@ -14,12 +15,9 @@ import mx.edu.utez.sistemagestiondepapitoscafe.service.SucursalService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.UsuarioService;
 
 import java.io.IOException;
-
 @WebServlet(name = "UsuarioServlet", urlPatterns = {"/usuario"})
 public class UsuarioServlet extends HttpServlet {
-    private final SucursalService sucursalService = new SucursalService();
     private final UsuarioService service = new UsuarioService();
-    private final BaristaService barista = new BaristaService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
@@ -27,8 +25,15 @@ public class UsuarioServlet extends HttpServlet {
         if (action == null) {
             action = "iniciarSesion";
         }
+        HttpSession session = req.getSession(false);
+        UsuarioBean usuarioLogueado = (session != null)
+                ? (UsuarioBean) session.getAttribute("usuarioLogueado")
+                : null;
 
         switch (action) {
+            case "inicio":
+                redirigirSegunRol(usuarioLogueado, req, res);
+                break;
             case "iniciarSesion":
                 req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                 break;
@@ -36,14 +41,13 @@ public class UsuarioServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/crearCuenta.jsp").forward(req, res);
                 break;
             case "cerrarSesion":
-                HttpSession session = req.getSession(false);
                 if (session != null) {
                     session.invalidate();
                 }
-                req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
+                res.sendRedirect(req.getContextPath() + "/usuario?action=iniciarSesion");
                 break;
             default:
-                req.getRequestDispatcher("/WEB-INF/productos?action=guest").forward(req, res);
+                res.sendRedirect(req.getContextPath() + "/productos?action=guest");
                 break;
         }
     }
@@ -59,9 +63,6 @@ public class UsuarioServlet extends HttpServlet {
         }
 
         switch (accion) {
-            case "inicio":
-
-                break;
             case "login":
                 iniciarSesion(req, res);
                 break;
@@ -83,24 +84,8 @@ public class UsuarioServlet extends HttpServlet {
 
             HttpSession session = req.getSession();
             session.setAttribute("usuarioLogueado", usuarioLogueado);
+            res.sendRedirect(req.getContextPath() + "/usuario?action=inicio");
 
-            switch (usuarioLogueado.getRol()) {
-                case "admin":
-                    req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
-                    break;
-                case "empleado":
-                    req.getRequestDispatcher("/WEB-INF/barista.jsp").forward(req, res);
-                    break;
-                case "cliente":
-                    ProductoService productoService = new ProductoService();
-                    Lista listp = productoService.listP(null);
-                    req.setAttribute("listp", listp);
-                    req.getRequestDispatcher("/WEB-INF/productos.jsp").forward(req, res);
-                    break;
-                default:
-                    req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
-                    break;
-            }
         } catch (IllegalArgumentException ex) {
             req.setAttribute("errorLogin", ex.getMessage());
             req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
@@ -125,4 +110,30 @@ public class UsuarioServlet extends HttpServlet {
         }
     }
 
+    private void redirigirSegunRol(UsuarioBean usuarioLogueado, HttpServletRequest req, HttpServletResponse res)
+            throws ServletException, IOException {
+
+        if (usuarioLogueado == null || usuarioLogueado.getRol() == null) {
+            res.sendRedirect(req.getContextPath() + "/productos");
+            return;
+        }
+
+        switch (usuarioLogueado.getRol()) {
+            case "admin":
+                req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
+                break;
+            case "empleado":
+                req.getRequestDispatcher("/WEB-INF/barista.jsp").forward(req, res);
+                break;
+            case "cliente":
+                ProductoService productoService = new ProductoService();
+                Lista listp = productoService.listP(null);
+                req.setAttribute("listp", listp);
+                req.getRequestDispatcher("/WEB-INF/productos.jsp").forward(req, res);
+                break;
+            default:
+                res.sendRedirect(req.getContextPath() + "/productos");
+                break;
+        }
+    }
 }

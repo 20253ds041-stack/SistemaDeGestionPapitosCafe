@@ -110,7 +110,6 @@ public class UsuarioDao {
                 return 0;
             }
 
-            // 2. Actualizamos con el formato EMP- + id de la tabla Empleado (ej. EMP-1, EMP-2)
             String codigoFinal = "EMP-" + idEmpleado;
             try (PreparedStatement prsCod = con.prepareStatement(sql_actualizarCodigoEmpleado)) {
                 prsCod.setString(1, codigoFinal);
