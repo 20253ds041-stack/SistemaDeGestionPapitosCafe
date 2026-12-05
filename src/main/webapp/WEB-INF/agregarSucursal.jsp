@@ -72,7 +72,7 @@
                                 style="background-color: #3C2A21; color: #FAF8F5;">
                             Guardar sucursal
                         </button>
-                        <a href="adminPanel.jsp" class="btn rounded-4 py-3 px-4 fw-semibold text-center"
+                        <a href="${pageContext.request.contextPath}/admin?action=sucursal" class="btn rounded-4 py-3 px-4 fw-semibold text-center"
                            style="background-color: #F3EAE0; color: #3C2A21;">
                             Cancelar
                         </a>

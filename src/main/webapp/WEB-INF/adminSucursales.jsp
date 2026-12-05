@@ -59,6 +59,16 @@
             vertical-align: middle;
             border-bottom: 1px solid rgba(43, 30, 22, 0.06);
         }
+        .btn-terracota {
+            background-color: #c86d51 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            transition: all 0.2s ease;
+        }
+        .btn-terracota:hover {
+            background-color: #b35c41 !important;
+            color: #FFFFFF !important;
+        }
     </style>
 </head>
 <body>
@@ -68,7 +78,7 @@
 </div>
 
 <div class="container py-5">
-    <!-- Encabezado y botón Agregar arriba -->
+    <!-- Encabezado y botones Regresar / Agregar arriba -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <span style="color: #c86d51; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.12em;">
@@ -80,11 +90,19 @@
             </p>
         </div>
 
-        <a href="${pageContext.request.contextPath}/admin?action=agregar"
-           class="btn btn-terracota rounded-4 px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm">
-            <i class="bi bi-plus-circle-fill"></i>
-            Agregar sucursal
-        </a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="${pageContext.request.contextPath}/admin?action=inicio"
+               class="btn btn-outline-cafe rounded-4 px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2">
+                <i class="bi bi-arrow-left"></i>
+                Regresar
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin?action=agregar"
+               class="btn btn-terracota rounded-4 px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm">
+                <i class="bi bi-plus-circle-fill"></i>
+                Agregar sucursal
+            </a>
+        </div>
     </div>
 
     <!-- Alertas de retroalimentación -->

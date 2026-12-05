@@ -24,16 +24,24 @@ public class AdminServlet extends HttpServlet {
     protected void doGet (HttpServletRequest req, HttpServletResponse res)  throws ServletException, IOException {
         Lista<SucursalBean> lista = sucursalService.listarSucursales();
         req.setAttribute("sucursales", lista);
+        HttpSession session = req.getSession(false);
         String action = req.getParameter("action");
         if (action == null) {
             action = "iniciarSesion";
         }
 
         switch (action) {
+            case "inicio":
+                    req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req,res);
+                break;
             case "iniciarSesion":
                 req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                 break;
             case "empleado":
+                if (session != null && session.getAttribute("mensajeExito") != null) {
+                    req.setAttribute("mensajeExito", session.getAttribute("mensajeExito"));
+                    session.removeAttribute("mensajeExito");
+                }
                 String q = req.getParameter("q");
                 Lista<BaristaDto> empleados = barista.listarBaristas(q);
                 req.setAttribute("empleados", empleados);
@@ -49,7 +57,6 @@ public class AdminServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/agregarEmpleado.jsp").forward(req, res);
                 break;
             case "cerrarSesion":
-                HttpSession session = req.getSession(false);
                 if (session != null) {
                     session.invalidate();
                 }
@@ -72,9 +79,6 @@ public class AdminServlet extends HttpServlet {
         }
 
         switch (accion) {
-            case "inicio":
-
-                break;
             case "registrar":
                 registrar(req,res);
                 break;
@@ -127,15 +131,11 @@ public class AdminServlet extends HttpServlet {
         } catch (NumberFormatException ignored) {
             idSucursal = 0;
         }
-
         try {
             usuarioService.registrarEmpleado(nuevo, idSucursal);
 
             req.getSession().setAttribute("mensajeExito", "Empleado registrado correctamente.");
-            String q = req.getParameter("q");
-            Lista<BaristaDto> empleados = barista.listarBaristas(q);
-            req.setAttribute("empleados", empleados);
-            req.getRequestDispatcher("/WEB-INF/adminEmpleados.jsp").forward(req, res);
+            res.sendRedirect(req.getContextPath() + "/admin?action=empleado");
 
         } catch (IllegalArgumentException ex) {
             req.setAttribute("errorRegistro", ex.getMessage());

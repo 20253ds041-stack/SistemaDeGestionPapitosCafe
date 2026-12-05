@@ -96,7 +96,7 @@
 </div>
 
 <div class="container py-5">
-    <!-- Encabezado y botón Agregar arriba -->
+    <!-- Encabezado y botones Regresar / Agregar arriba -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <span style="color: #c86d51; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.12em;">
@@ -108,11 +108,19 @@
             </p>
         </div>
 
-        <a href="${pageContext.request.contextPath}/admin?action=registrar"
-           class="btn btn-terracota rounded-4 px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm">
-            <i class="bi bi-person-plus-fill"></i>
-            Agregar empleado
-        </a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="${pageContext.request.contextPath}/admin?action=inicio"
+               class="btn btn-outline-cafe rounded-4 px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2">
+                <i class="bi bi-arrow-left"></i>
+                Regresar
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin?action=registrar"
+               class="btn btn-terracota rounded-4 px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm">
+                <i class="bi bi-person-plus-fill"></i>
+                Agregar empleado
+            </a>
+        </div>
     </div>
 
     <!-- Barra de búsqueda por código, nombre o correo -->
@@ -135,7 +143,7 @@
                     Buscar
                 </button>
                 <c:if test="${not empty param.q}">
-                    <a href="${pageContext.request.contextPath}/usuario?action=gestionEmpleados"
+                    <a href="${pageContext.request.contextPath}/admin?action=empleado"
                        class="btn btn-outline-cafe rounded-4 px-3 py-2 fw-medium">
                         Limpiar
                     </a>
