@@ -2,28 +2,28 @@ package mx.edu.utez.sistemagestiondepapitoscafe.model;
 
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean;
 
-public class NodoListaProducto {
-    private ProductoBean product;
-    private NodoListaProducto siguiente;
+public class NodoListaProducto<T>{
+    private T dato;
+    private NodoListaProducto<T> siguiente;
 
-    public NodoListaProducto(ProductoBean dato){
-        product=dato;
-        siguiente=null;
-    }
-    public ProductoBean getProduct() {
-        return product;
+    public NodoListaProducto(T dato) {
+        this.dato = dato;
+        this.siguiente = null;
     }
 
-    public void setProduct(ProductoBean product) {
-        this.product = product;
+    public T getDato() {
+        return dato;
     }
 
-    public NodoListaProducto getSiguiente() {
+    public void setDato(T dato) {
+        this.dato = dato;
+    }
+
+    public NodoListaProducto<T> getSiguiente() {
         return siguiente;
     }
 
-    public void setSiguiente(NodoListaProducto siguiente) {
+    public void setSiguiente(NodoListaProducto<T> siguiente) {
         this.siguiente = siguiente;
     }
-
 }

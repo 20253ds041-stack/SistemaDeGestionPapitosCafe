@@ -28,7 +28,8 @@
                     Crea una cuenta operativa para baristas, cajeros o encargados de sucursal.
                 </p>
 
-                <form action="${pageContext.request.contextPath}/usuarios?action=registrarEmpleado" method="POST">
+                <form action="${pageContext.request.contextPath}/usuario"  method="POST">
+                    <input type="hidden" name="accion" value="registrar">
                     <!-- Nombres y Apellidos -->
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -74,20 +75,19 @@
                                     style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);">
                                 <option value="" selected disabled>Selecciona un rol...</option>
                                 <option value="empleado">Barista / Empleado</option>
-                                <option value="admin">Administrador</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="cmbSucursal" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
+                            <label for="idSucursal" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
                                 Sucursal asignada
                             </label>
-                            <select id="cmbSucursal" name="cmbSucursal" required
+                            <select id="idSucursal" name="idSucursal" required
                                     class="form-select rounded-4 p-3 shadow-none"
                                     style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);">
                                 <option value="" selected disabled>Selecciona sucursal...</option>
-                                <c:forEach var="suc" items="${listaSucursales}">
-                                    <option value="${suc.id}">${suc.nombre}</option>
+                                <c:forEach var="suc" items="${sucursales.iterator}">
+                                    <option value="${suc.id}">${suc.municipio} ${suc.calle}</option>
                                 </c:forEach>
                             </select>
                         </div>

@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="es">
 <head>
@@ -35,9 +36,14 @@
                 <h1 class="fw-bold mb-4" style="color: #2B1E16; font-family: 'Playfair Display', serif; font-size: 2.35rem;">
                     Crear cuenta.
                 </h1>
+                <c:if test="${not empty errorRegistro}">
+                    <div class="banner" style="border-left: 4px solid #c0392b; background: #fdecea;">
+                        <div><b>⚠ ${errorRegistro}</b></div>
+                    </div>
+                </c:if>
 
-                <!-- Cambia el action al Servlet que procesará el registro -->
-                <form action="${pageContext.request.contextPath}/usuarios?action=registrar" method="POST">
+                <form action="${pageContext.request.contextPath}/usuario"  method="POST">
+                    <input type="hidden" name="accion" value="registrar">
 
                     <!-- Nombres y Apellidos en la misma fila -->
                     <div class="row g-3 mb-3">
@@ -100,7 +106,7 @@
                     <!-- Enlace a iniciar sesión -->
                     <div class="text-center">
                         <span style="color: #2B1E16; font-size: 0.9rem;">¿Ya tienes una cuenta? </span>
-                        <a href="iniciarSesion.jsp" class="fw-semibold text-decoration-none" style="color: #B86449; font-size: 0.9rem;">
+                        <a href="${pageContext.request.contextPath}/usuario?action=iniciar" class="fw-semibold text-decoration-none" style="color: #B86449; font-size: 0.9rem;">
                             Inicia sesión aquí
                         </a>
                     </div>

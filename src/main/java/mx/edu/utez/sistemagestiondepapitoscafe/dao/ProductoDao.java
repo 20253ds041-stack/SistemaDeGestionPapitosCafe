@@ -8,16 +8,15 @@ import java.sql.SQLException;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.util.Conexion;
-
 public class ProductoDao {
 
-    public Lista listaProductos(String categoria) {
-        Lista listP = new Lista();
+    public Lista<ProductoBean> listaProductos(String categoria) {
+        Lista<ProductoBean> listP = new Lista<>();
         boolean filtrar = (categoria != null && !categoria.trim().isEmpty());
 
         String sql = filtrar
-                ? "SELECT * FROM Catalogo WHERE categoria = ?"
-                : "SELECT * FROM Catalogo";
+                ? "SELECT * FROM Catalogo WHERE activo = 1 AND categoria = ?"
+                : "SELECT * FROM Catalogo WHERE activo = 1";
 
         try (Connection conexion = Conexion.getConexion();
              PreparedStatement prs = conexion.prepareStatement(sql)) {
@@ -40,7 +39,6 @@ public class ProductoDao {
                     listP.insertar(nuevo);
                 }
             }
-
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

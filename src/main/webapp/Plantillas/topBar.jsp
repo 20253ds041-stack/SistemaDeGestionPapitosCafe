@@ -25,7 +25,7 @@
 <nav class="navbar navbar-expand-lg border-bottom" style="background-color: #FAF8F5">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-3 py-0 my-0"
-           href="${pageContext.request.contextPath}/productos?action=guest">
+           href="${pageContext.request.contextPath}/usuario?action=inicio">
             <img src="${pageContext.request.contextPath}/imgStaticas/papitosLogos.png"
                  alt="Logo The Papito's"
                  style="width: 100px; height: 100px; object-fit: contain;">

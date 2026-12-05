@@ -4,22 +4,22 @@ import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-public class Lista implements Iterable<ProductoBean> {
-    private NodoListaProducto inicio;
+public class Lista<T> implements Iterable<T> {
+    private Nodo<T> inicio;
 
     public Lista() {
         this.inicio = null;
     }
 
-    public void insertar(ProductoBean dato) {
-        NodoListaProducto nuevo = new NodoListaProducto(dato);
+    public void insertar(T dato) {
+        Nodo<T> nuevo = new Nodo<>(dato);
 
         if (isEmpty()) {
             inicio = nuevo;
             return;
         }
 
-        NodoListaProducto actual = inicio;
+        Nodo<T> actual = inicio;
         while (actual.getSiguiente() != null) {
             actual = actual.getSiguiente();
         }
@@ -30,23 +30,24 @@ public class Lista implements Iterable<ProductoBean> {
         return inicio == null;
     }
 
-    public NodoListaProducto getInicio() {
+    public Nodo<T> getInicio() {
         return inicio;
     }
 
-    public Iterator<ProductoBean> getIterator() {
+    // Mantiene compatibilidad con tu JSP (${listp.iterator})
+    public Iterator<T> getIterator() {
         return iterator();
     }
 
     @Override
-    public Iterator<ProductoBean> iterator() {
-        return new IteradorLista(inicio);
+    public Iterator<T> iterator() {
+        return new IteradorLista<>(inicio);
     }
 
-    public static class IteradorLista implements Iterator<ProductoBean> {
-        private NodoListaProducto actual;
+    public static class IteradorLista<T> implements Iterator<T> {
+        private Nodo<T> actual;
 
-        public IteradorLista(NodoListaProducto inicio) {
+        public IteradorLista(Nodo<T> inicio) {
             this.actual = inicio;
         }
 
@@ -56,11 +57,11 @@ public class Lista implements Iterable<ProductoBean> {
         }
 
         @Override
-        public ProductoBean next() {
+        public T next() {
             if (!hasNext()) {
                 throw new NoSuchElementException();
             }
-            ProductoBean dato = actual.getProduct();
+            T dato = actual.getDato();
             actual = actual.getSiguiente();
             return dato;
         }

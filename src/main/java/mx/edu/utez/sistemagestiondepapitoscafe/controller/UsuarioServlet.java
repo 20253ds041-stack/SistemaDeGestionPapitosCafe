@@ -4,21 +4,19 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
-import mx.edu.utez.sistemagestiondepapitoscafe.model.ListaEnlazada;
-import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Inventario;
-import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.SucursalBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
-import mx.edu.utez.sistemagestiondepapitoscafe.service.BaristaService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.ProductoService;
+import mx.edu.utez.sistemagestiondepapitoscafe.service.SucursalService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.UsuarioService;
 
 import javax.swing.*;
 import java.io.IOException;
-
 @WebServlet(name = "UsuarioServlet", urlPatterns = {"/usuario"})
 public class UsuarioServlet extends HttpServlet {
-    private static UsuarioService service=new UsuarioService();
-    private static BaristaService baristaService=new BaristaService();
+    private final SucursalService sucursalService=new SucursalService();
+    private static final UsuarioService service = new UsuarioService();
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String action = req.getParameter("action");
@@ -28,10 +26,25 @@ public class UsuarioServlet extends HttpServlet {
 
         switch (action) {
             case "iniciarSesion":
-                iniciar(req, res);
+                req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
+                break;
+            case "cliente":
+                req.getRequestDispatcher("/WEB-INF/crearCuenta.jsp").forward(req, res);
+                break;
+            case "empleado":
+                Lista<SucursalBean>lista=sucursalService.listarSucursales();
+                req.setAttribute("sucursales",lista);
+                req.getRequestDispatcher("/WEB-INF/agregarEmpleado.jsp").forward(req, res);
+                break;
+            case "cerrarSesion":
+                HttpSession session = req.getSession(false);
+                if (session != null) {
+                    session.invalidate();
+                }
+                req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                 break;
             default:
-                iniciar(req, res);
+                req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                 break;
         }
     }
@@ -42,29 +55,26 @@ public class UsuarioServlet extends HttpServlet {
 
         String accion = req.getParameter("accion");
         if (accion == null) {
-            res.sendRedirect(req.getContextPath() + "/index.jsp");
+            req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
             return;
         }
 
         switch (accion) {
+            case "inicio":
+                irInicio(req,res);
+                break;
             case "login":
                 iniciarSesion(req, res);
                 break;
             case "registrar":
-                // registrarCliente(req, res);
-                break;
-            case "actualizar":
-                // actualizarPerfil(req, res);
+                registrarUsuario(req, res);
                 break;
             default:
-                res.sendRedirect(req.getContextPath() + "/index.jsp");
+                req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                 break;
         }
     }
-    private void iniciar(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req,res);
 
-    }
     private void iniciarSesion(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String correo = req.getParameter("txtEmail");
         String contrasena = req.getParameter("txtPassword");
@@ -77,19 +87,9 @@ public class UsuarioServlet extends HttpServlet {
 
             switch (usuarioLogueado.getRol()) {
                 case "admin":
-                req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
-                break;
+                    req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
+                    break;
                 case "empleado":
-                    HttpSession sessionEmpleado = req.getSession();
-                    int idSucursal = (sessionEmpleado.getAttribute("idSucursal") != null)
-                            ? (int) sessionEmpleado.getAttribute("idSucursal")
-                            : 1;
-                    ListaEnlazada<Pedido> listaPedidos = baristaService.obtenerPedidosSucursal(idSucursal);
-                    ListaEnlazada<Inventario> listaInventario = baristaService.obtenerInventarioSucursal(idSucursal);
-
-                    req.setAttribute("listaPedidos", listaPedidos);
-                    req.setAttribute("listaInventario", listaInventario);
-
                     req.getRequestDispatcher("/WEB-INF/barista.jsp").forward(req, res);
                     break;
                 case "cliente":
@@ -99,7 +99,7 @@ public class UsuarioServlet extends HttpServlet {
                     req.getRequestDispatcher("/WEB-INF/productos.jsp").forward(req, res);
                     break;
                 default:
-                    iniciar(req, res);
+                    req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
                     break;
             }
         } catch (IllegalArgumentException ex) {
@@ -108,5 +108,68 @@ public class UsuarioServlet extends HttpServlet {
         }
     }
 
+    private void registrarUsuario(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        String nombre = req.getParameter("txtNombres");
+        String apellido = req.getParameter("txtApellidos");
+        String correo = req.getParameter("txtEmail");
+        String contrasena = req.getParameter("txtPassword");
 
+        String telefono = req.getParameter("txtTelefono");
+        String puesto = req.getParameter("txtPuesto");
+        String sucursalParam = req.getParameter("idSucursal");
+        int idSucursal = (sucursalParam != null && !sucursalParam.isBlank()) ? Integer.parseInt(sucursalParam) : 1;
+
+        HttpSession session = req.getSession(false);
+        UsuarioBean usuarioActual = (session != null) ? (UsuarioBean) session.getAttribute("usuarioLogueado") : null;
+        boolean esAdmin = (usuarioActual != null && "admin".equals(usuarioActual.getRol()));
+
+        String rolAsignado = esAdmin ? "empleado" : "cliente";
+
+        UsuarioBean nuevo = new UsuarioBean();
+        nuevo.setNombre(nombre);
+        nuevo.setApellidos(apellido);
+        nuevo.setCorreo(correo);
+        nuevo.setContrasena(contrasena);
+        nuevo.setRol(rolAsignado);
+
+        try {
+            service.registrarUsuario(nuevo, telefono, puesto, idSucursal);
+
+            if (esAdmin) {
+                req.setAttribute("mensajeExito", "Empleado registrado correctamente.");
+                req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
+            } else {
+                req.setAttribute("mensajeExito", "Cuenta creada con éxito. Ahora inicia sesión.");
+                req.getRequestDispatcher("/WEB-INF/productos.jsp").forward(req, res);
+            }
+        } catch (IllegalArgumentException ex) {
+            req.setAttribute("errorRegistro", ex.getMessage());
+            String vistaDestino = esAdmin ? "/WEB-INF/agregarEmpleado.jsp" : "/WEB-INF/crearCuenta.jsp";
+            req.getRequestDispatcher(vistaDestino).forward(req, res);
+        }
+    }
+    private void irInicio(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        UsuarioBean usuario = (session != null) ? (UsuarioBean) session.getAttribute("usuarioLogueado") : null;
+
+        if (usuario == null || usuario.getRol() == null) {
+            req.getRequestDispatcher("/productos?action=guest").forward(req, res);
+            return;
+        }
+
+        switch (usuario.getRol()) {
+            case "admin":
+                req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
+                break;
+            case "empleado":
+                req.getRequestDispatcher("/WEB-INF/empleado/pedidos.jsp").forward(req, res);
+                break;
+            case "cliente":
+                req.getRequestDispatcher("/productos").forward(req, res);
+                break;
+            default:
+                req.getRequestDispatcher("/productos?action=guest").forward(req, res);
+                break;
+        }
+    }
 }

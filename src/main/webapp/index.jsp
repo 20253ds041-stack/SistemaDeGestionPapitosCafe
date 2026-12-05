@@ -57,7 +57,7 @@
                     Mira nuestro menú. ¿Te gustaría pedir algo? ¡Crea una cuenta y haz tu pedido desde aquí!
                 </p>
                 <div class="mb-4">
-                    <a href="" class="btn rounded-4 d-inline-flex align-items-center gap-4 px-4 py-3 fw-semibold" style="background-color: #f5ebe0; color: #3c2a21; font-family: system-ui, -apple-system, sans-serif;">
+                    <a href="${pageContext.request.contextPath}/usuario?action=cliente" class="btn rounded-4 d-inline-flex align-items-center gap-4 px-4 py-3 fw-semibold" style="background-color: #f5ebe0; color: #3c2a21; font-family: system-ui, -apple-system, sans-serif;">
                         <span>Crear cuenta</span>
                         <span>&rarr;</span>
                     </a>
@@ -95,13 +95,13 @@
         <h2 style="font-family: 'Playfair Display', serif; font-weight: 700;">Explora nuestro menu</h2>
     </div>
 
-    <div class="d-flex justify-content-center flex-wrap gap-2 my-4">
-        <a href="${pageContext.request.contextPath}/productos?action=todo"
-           class="btn rounded-pill px-4 btn-filtro-cafe ${empty param.categoria ? 'active' : ''}">Todo</a>
-        <a href="${pageContext.request.contextPath}/productos?action=todo&categoria=cafe"
-           class="btn rounded-pill px-4 btn-filtro-cafe ${param.categoria == 'cafe' ? 'active' : ''}">Café</a>
-        <a href="${pageContext.request.contextPath}/productos?action=todo&categoria=pan"
-           class="btn rounded-pill px-4 btn-filtro-cafe ${param.categoria == 'pan' ? 'active' : ''}">Panadería</a>
+    <div class="d-flex gap-3 border-bottom mt-4 mb-4">
+        <a href="${pageContext.request.contextPath}/productos"
+           class="tab-btn text-decoration-none ${empty categoriaActiva ? 'active' : ''}">Todos</a>
+        <a href="${pageContext.request.contextPath}/productos?categoria=Café"
+           class="tab-btn text-decoration-none ${categoriaActiva == 'Cafe' ? 'active' : ''}">Café</a>
+        <a href="${pageContext.request.contextPath}/productos?categoria=Panadería"
+           class="tab-btn text-decoration-none ${categoriaActiva == 'Panaderia' ? 'active' : ''}">Panadería</a>
     </div>
 
     <div class="container">
