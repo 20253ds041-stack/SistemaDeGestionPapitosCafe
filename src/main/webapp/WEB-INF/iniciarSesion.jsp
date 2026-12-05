@@ -6,6 +6,7 @@
   To change this template use File | Settings | File Templates.
 --%>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!doctype html>
 <html lang="es">
 <head>
@@ -40,8 +41,14 @@
                     <h1 class="fw-bold mb-4" style="color: #2B1E16; font-family: 'Playfair Display', serif; font-size: 2.35rem;">
                         Iniciar sesión.
                     </h1>
+                    <c:if test="${not empty errorLogin}">
+                        <div class="banner" style="border-left: 4px solid #c0392b; background: #fdecea;">
+                            <div><b>⚠ ${errorLogin}</b></div>
+                        </div>
+                    </c:if>
 
-                    <form action="productos.jsp" method="POST">
+                    <form action="${pageContext.request.contextPath}/usuario"  method="POST">
+                        <input type="hidden" name="accion" value="login">
                         <!-- correo -->
                         <div class="mb-3">
                             <label for="txtEmail" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">

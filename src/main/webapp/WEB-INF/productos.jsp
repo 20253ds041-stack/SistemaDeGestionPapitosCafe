@@ -6,6 +6,7 @@
   To change this template use File | Settings | File Templates.
 --%>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="es">
 <head>
@@ -75,7 +76,7 @@
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
                 <div>
                     <small class="texto-terracota fw-bold text-uppercase" style="letter-spacing: 0.15em;">
-                        Buenos días, //usuario
+                        Buenos días, ${sessionScope.usuarioLogueado.nombre} ${sessionScope.usuarioLogueado.apellidos}
                     </small>
                     <h1 class="fuente-titulo fw-bold display-5 mt-1 mb-2">
                         El mejor café <span class="fst-italic texto-terracota">para ti</span>
@@ -98,8 +99,43 @@
                 <button type="button" class="tab-btn active" onclick="cambiarTab(this)">Café</button>
                 <button type="button" class="tab-btn" onclick="cambiarTab(this)">Panadería</button>
             </div>
+            <div class="container">
+                <div class="row g-4">
+                    <c:choose>
+                        <c:when test="${not empty listp and not empty listp.iterator}">
+                            <c:forEach var="p" items="${listp.iterator}">
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
+                                        <img src="${p.img}" class="card-img-top" alt="${p.nombre}" style="height: 220px; object-fit: cover;">
+                                        <div class="card-body d-flex flex-column p-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h5 class="card-title fw-bold mb-0" style="font-family: 'Playfair Display', serif; color: #3c2a21;">
+                                                        ${p.nombre}
+                                                </h5>
+                                                <span class="fw-bold fs-5" style="color: #c86d51;">
+                                                $${p.precio}
+                                            </span>
+                                            </div>
+                                            <p class="card-text text-muted small flex-grow-1 mb-3">
+                                                    ${p.desc}
+                                            </p>
+                                            <span class="badge rounded-pill align-self-start px-3 py-2" style="background-color: #f5ebe0; color: #3c2a21;">
+                                                    ${p.categoria}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </c:when>
 
-            <!-- tarjetas de productos -->
+                        <c:otherwise>
+                            <div class="col-12 text-center text-secondary fs-5 py-4">
+                                <c:out value="${mensajeVacio}" default="No hay productos disponibles en el menú." />
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
 
         </div>
 

@@ -12,6 +12,8 @@ import java.sql.SQLException;
 
 public class BaristaDAO {
 
+    private static final String slq_crear_barista="INSERT INTO";
+
     public ListaEnlazada<Pedido> listarPedidosPorSucursal(int idSucursal) {
         ListaEnlazada<Pedido> lista = new ListaEnlazada<>();
 

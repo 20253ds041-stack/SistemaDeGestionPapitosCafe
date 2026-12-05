@@ -73,7 +73,7 @@
                 PANEL DE ADMINISTRACIÓN
             </p>
             <h1 class="fuente-titulo fw-bold display-5 mb-1">
-                Bienvenido, <span class="fst-italic texto-terracota">${not empty sessionScope.usuario ? sessionScope.usuario.nombres : 'Administrador'}</span>
+                Bienvenido, <span class="fst-italic texto-terracota">${sessionScope.usuarioLogueado.nombre} ${sessionScope.usuarioLogueado.apellidos}</span>
             </h1>
             <p class="text-muted mb-0">
                 Gestiona las sucursales, el equipo de trabajo y la operación de The Papito's Cafe.

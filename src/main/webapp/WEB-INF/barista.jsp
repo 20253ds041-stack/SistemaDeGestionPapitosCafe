@@ -1,8 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.*" %>
 <%@ page import="java.text.SimpleDateFormat" %>
-<%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido" %>
 <%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Inventario" %>
+<%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido" %>
 <%
     ListaEnlazada<Pedido> listaPedidos = (ListaEnlazada<Pedido>) request.getAttribute("listaPedidos");
     ListaEnlazada<Inventario> listaInventario = (ListaEnlazada<Inventario>) request.getAttribute("listaInventario");
@@ -93,7 +93,7 @@
                 PANEL OPERATIVO
             </small>
             <h1 class="fuente-titulo fw-bold display-5 mt-1 mb-1">
-                Buenos días, <span class="fst-italic texto-terracota">Barista.</span>
+                Buenos días, <span class="fst-italic texto-terracota">${sessionScope.usuarioLogueado.nombre} ${sessionScope.usuarioLogueado.apellidos}</span>
             </h1>
             <p class="text-muted mb-0">Esto es lo que está pasando en Papito's hoy.</p>
         </div>

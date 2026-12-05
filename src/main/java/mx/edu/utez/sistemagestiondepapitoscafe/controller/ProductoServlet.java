@@ -12,7 +12,7 @@ import java.io.IOException;
 
 import jakarta.servlet.http.HttpServlet;
 
-@WebServlet(urlPatterns = {"", "/productos"})
+@WebServlet(name = "ProductoServlet", urlPatterns = {"/productos"})
 public class ProductoServlet extends HttpServlet {
 
     @Override
