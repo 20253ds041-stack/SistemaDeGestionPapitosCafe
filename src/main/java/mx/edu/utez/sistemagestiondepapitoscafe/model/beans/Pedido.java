@@ -12,6 +12,14 @@ public class Pedido {
     private Timestamp fecha;
     private double total;
     private String estado;
+    private String nombreSucursal;
+    public String getNombreSucursal() {
+        return nombreSucursal;
+    }
+
+    public void setNombreSucursal(String nombreSucursal) {
+        this.nombreSucursal = nombreSucursal;
+    }
 
     // Campos auxiliares para la vista (obtenidos del JOIN)
     private String nombreCliente;

@@ -81,9 +81,9 @@
         </div>
 
         <div class="mt-3 mt-md-0">
-            <a href="${pageContext.request.contextPath}/productos?action=todo"
+            <a href="${pageContext.request.contextPath}/admin/productos"
                class="btn btn-crema rounded-4 px-4 py-2 fw-semibold" style="font-size: 0.9rem;">
-                Ver catálogo público
+                Catálogo de productos
             </a>
         </div>
     </div>

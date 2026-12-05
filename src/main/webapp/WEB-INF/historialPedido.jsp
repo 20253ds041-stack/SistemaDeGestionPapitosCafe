@@ -40,9 +40,9 @@
 
     <!-- Lista de Pedidos (del más reciente al más antiguo) -->
     <c:choose>
-        <c:when test="${not empty historialPedidos}">
+        <c:when test="${not empty historialPedidos and !historialPedidos.vacia}">
             <div class="d-flex flex-column gap-3">
-                <c:forEach var="ped" items="${historialPedidos}">
+                <c:forEach var="ped" items="${historialPedidos.iterator}">
                     <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
                         <div class="row align-items-center g-3">
                             <!-- Folio y Fecha -->

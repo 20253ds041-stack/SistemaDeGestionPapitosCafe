@@ -4,6 +4,7 @@ import mx.edu.utez.sistemagestiondepapitoscafe.dao.BaristaDAO;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.ListaEnlazada;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Inventario;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido;
+import mx.edu.utez.sistemagestiondepapitoscafe.service.BaristaService;
 
 public class BaristaService {
 
@@ -11,6 +12,13 @@ public class BaristaService {
 
     public ListaEnlazada<Pedido> obtenerPedidosSucursal(int idSucursal) {
         return baristaDAO.listarPedidosPorSucursal(idSucursal);
+    }
+
+    public boolean agregarExistenciasSucursal(int idCatalogo, int idSucursal, int cantidad) {
+        if (idCatalogo <= 0 || idSucursal <= 0 || cantidad <= 0) {
+            return false;
+        }
+        return baristaDAO.agregarExistenciasSucursal(idCatalogo, idSucursal, cantidad);
     }
 
     public ListaEnlazada<Inventario> obtenerInventarioSucursal(int idSucursal) {
