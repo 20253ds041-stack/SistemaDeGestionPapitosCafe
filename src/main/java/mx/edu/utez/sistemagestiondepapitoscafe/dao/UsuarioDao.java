@@ -12,10 +12,13 @@ public class UsuarioDao {
             "INSERT INTO Usuario (nombre, apellido, correo, contrasena, rol, activo) VALUES (?, ?, ?, SHA2(?, 256), ?, 1)";
 
     private final String sql_insertarCliente =
-            "INSERT INTO Cliente (id_usuario, telefono) VALUES (?, ?)";
+            "INSERT INTO Cliente (id_usuario) VALUES (?)";
 
     private final String sql_insertarEmpleado =
-            "INSERT INTO Empleado (id_usuario, puesto, id_sucursal) VALUES (?, ?, ?)";
+            "INSERT INTO Empleado (id_usuario, id_sucursal, codigoEmpleado) VALUES (?, ?, ?)";
+
+    private final String sql_actualizarCodigoEmpleado =
+            "UPDATE Empleado SET codigoEmpleado = ? WHERE id = ?";
 
     private final String sql_actualizarConClave =
             "UPDATE Usuario SET nombre = ?, apellido = ?, correo = ?, contrasena = SHA2(?, 256) WHERE id = ?";
@@ -23,80 +26,111 @@ public class UsuarioDao {
     private final String sql_actualizarSinClave =
             "UPDATE Usuario SET nombre = ?, apellido = ?, correo = ? WHERE id = ?";
 
-    public long guardarCompleto(UsuarioBean usr, String telefono, String puesto, int idSucursal) {
+    private long insertarUsuarioBase(Connection con, UsuarioBean usr,String rol) throws SQLException {
+        try (PreparedStatement prs = con.prepareStatement(sql_insertarUsuario, Statement.RETURN_GENERATED_KEYS)) {
+            prs.setString(1, usr.getNombre());
+            prs.setString(2, usr.getApellidos());
+            prs.setString(3, usr.getCorreo());
+            prs.setString(4, usr.getContrasena());
+            prs.setString(5, rol);
+
+            if (prs.executeUpdate() > 0) {
+                try (ResultSet rs = prs.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        return rs.getLong(1);
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+    public long registrarCliente(UsuarioBean usr) {
         Connection con = null;
         try {
             con = Conexion.getConexion();
             con.setAutoCommit(false);
 
-            long idUsuario = 0;
-
-
-            try (PreparedStatement prs = con.prepareStatement(sql_insertarUsuario, Statement.RETURN_GENERATED_KEYS)) {
-                prs.setString(1, usr.getNombre());
-                prs.setString(2, usr.getApellidos());
-                prs.setString(3, usr.getCorreo());
-                prs.setString(4, usr.getContrasena());
-                prs.setString(5, usr.getRol() != null ? usr.getRol() : "cliente");
-
-                int filas = prs.executeUpdate();
-                if (filas > 0) {
-                    try (ResultSet rs = prs.getGeneratedKeys()) {
-                        if (rs.next()) {
-                            idUsuario = rs.getLong(1);
-                        }
-                    }
-                }
-            }
-
+            long idUsuario = insertarUsuarioBase(con, usr, "cliente");
             if (idUsuario <= 0) {
                 con.rollback();
                 return 0;
             }
 
-            if ("cliente".equals(usr.getRol())) {
-                try (PreparedStatement prsCli = con.prepareStatement(sql_insertarCliente)) {
-                    prsCli.setLong(1, idUsuario);
-                    prsCli.setString(2, telefono);
-                    prsCli.executeUpdate();
+            try (PreparedStatement prsCli = con.prepareStatement(sql_insertarCliente)) {
+                prsCli.setLong(1, idUsuario);
+                prsCli.executeUpdate();
+            }
+
+            con.commit();
+            return idUsuario;
+        } catch (SQLException e) {
+            hacerRollback(con);
+            if (e.getErrorCode() == 1062) {
+                throw new IllegalArgumentException("Ese correo electrónico ya está registrado.");
+            }
+            throw new RuntimeException(e);
+        } finally {
+            cerrarConexion(con);
+        }
+    }
+
+
+
+    public long registrarEmpleado(UsuarioBean usr, int idSucursal) {
+        Connection con = null;
+        try {
+            con = Conexion.getConexion();
+            con.setAutoCommit(false);
+
+            long idUsuario = insertarUsuarioBase(con, usr, "empleado");
+            if (idUsuario <= 0) {
+                con.rollback();
+                return 0;
+            }
+
+
+            long idEmpleado = 0;
+            String codigoTemporal = "TMP-" + idUsuario;
+
+            try (PreparedStatement prsEmp = con.prepareStatement(sql_insertarEmpleado, Statement.RETURN_GENERATED_KEYS)) {
+                prsEmp.setLong(1, idUsuario);
+                prsEmp.setInt(2, idSucursal);
+                prsEmp.setString(3, codigoTemporal);
+                prsEmp.executeUpdate();
+
+                try (ResultSet rs = prsEmp.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        idEmpleado = rs.getLong(1);
+                    }
                 }
-            } else if ("empleado".equals(usr.getRol())) {
-                try (PreparedStatement prsEmp = con.prepareStatement(sql_insertarEmpleado)) {
-                    prsEmp.setLong(1, idUsuario);
-                    prsEmp.setString(2, puesto);
-                    prsEmp.setInt(3, idSucursal);
-                    prsEmp.executeUpdate();
-                }
+            }
+
+            if (idEmpleado <= 0) {
+                con.rollback();
+                return 0;
+            }
+
+            // 2. Actualizamos con el formato EMP- + id de la tabla Empleado (ej. EMP-1, EMP-2)
+            String codigoFinal = "EMP-" + idEmpleado;
+            try (PreparedStatement prsCod = con.prepareStatement(sql_actualizarCodigoEmpleado)) {
+                prsCod.setString(1, codigoFinal);
+                prsCod.setLong(2, idEmpleado);
+                prsCod.executeUpdate();
             }
 
             con.commit();
             return idUsuario;
 
         } catch (SQLException e) {
-            if (con != null) {
-                try {
-                    con.rollback();
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
+            hacerRollback(con);
             if (e.getErrorCode() == 1062) {
                 throw new IllegalArgumentException("Ese correo electrónico ya está registrado.");
             }
-            e.printStackTrace();
-            return 0;
+            throw new RuntimeException(e);
         } finally {
-            if (con != null) {
-                try {
-                    con.setAutoCommit(true);
-                    con.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
+            cerrarConexion(con);
         }
     }
-
     public UsuarioBean verificarUsuario(String correo, String contrasena) {
         UsuarioBean encontrado = null;
 
@@ -144,6 +178,17 @@ public class UsuarioDao {
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
+        }
+    }
+    private void hacerRollback(Connection con) {
+        if (con != null) {
+            try { con.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+        }
+    }
+
+    private void cerrarConexion(Connection con) {
+        if (con != null) {
+            try { con.setAutoCommit(true); con.close(); } catch (SQLException e) { e.printStackTrace(); }
         }
     }
 }

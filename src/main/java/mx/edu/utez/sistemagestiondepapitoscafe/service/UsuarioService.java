@@ -1,6 +1,7 @@
 package mx.edu.utez.sistemagestiondepapitoscafe.service;
 
 import mx.edu.utez.sistemagestiondepapitoscafe.dao.UsuarioDao;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
 public class UsuarioService {
 
@@ -21,7 +22,7 @@ public class UsuarioService {
         return usuario;
     }
 
-    public Long registrarUsuario(UsuarioBean nuevo, String telefono, String puesto, int idSucursal) {
+    private void validarUsuarioBase(UsuarioBean nuevo) {
         if (nuevo == null) {
             throw new IllegalArgumentException("Datos de usuario inválidos.");
         }
@@ -38,26 +39,33 @@ public class UsuarioService {
             throw new IllegalArgumentException("Debe colocar una contraseña.");
         }
 
-
-       if ("empleado".equals(nuevo.getRol())) {
-            if (puesto == null || puesto.trim().isBlank()) {
-                throw new IllegalArgumentException("Debe colocar el puesto del empleado.");
-            }
-            if (idSucursal <= 0) {
-                throw new IllegalArgumentException("Debe seleccionar una sucursal válida.");
-            }
-            puesto = puesto.trim();
-        }
-
         nuevo.setNombre(nuevo.getNombre().trim());
         nuevo.setApellidos(nuevo.getApellidos().trim());
         nuevo.setCorreo(nuevo.getCorreo().trim());
+    }
 
-        Long idUsuario = dao.guardarCompleto(nuevo, telefono, puesto, idSucursal);
+    public Long registrarCliente(UsuarioBean nuevo) {
+        validarUsuarioBase(nuevo);
+
+        Long idUsuario = dao.registrarCliente(nuevo);
         if (idUsuario == null || idUsuario <= 0) {
-            throw new IllegalArgumentException("No se pudo crear el usuario.");
+            throw new IllegalArgumentException("No se pudo crear la cuenta del cliente.");
         }
-
         return idUsuario;
     }
+
+    public Long registrarEmpleado(UsuarioBean nuevo, int idSucursal) {
+        validarUsuarioBase(nuevo);
+
+        if (idSucursal <= 0) {
+            throw new IllegalArgumentException("Debe seleccionar una sucursal válida.");
+        }
+
+        Long idUsuario = dao.registrarEmpleado(nuevo, idSucursal);
+        if (idUsuario == null || idUsuario <= 0) {
+            throw new IllegalArgumentException("No se pudo registrar el empleado.");
+        }
+        return idUsuario;
+    }
+
 }

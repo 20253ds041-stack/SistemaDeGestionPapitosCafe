@@ -1,7 +1,9 @@
 package mx.edu.utez.sistemagestiondepapitoscafe.service;
 
 import mx.edu.utez.sistemagestiondepapitoscafe.dao.BaristaDAO;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.ListaEnlazada;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.BaristaDto;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Inventario;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido;
 
@@ -11,6 +13,9 @@ public class BaristaService {
 
     public ListaEnlazada<Pedido> obtenerPedidosSucursal(int idSucursal) {
         return baristaDAO.listarPedidosPorSucursal(idSucursal);
+    }
+    public Lista<BaristaDto> listarBaristas(String busqueda) {
+        return baristaDAO.listarTodos(busqueda);
     }
 
     public ListaEnlazada<Inventario> obtenerInventarioSucursal(int idSucursal) {

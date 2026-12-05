@@ -111,7 +111,7 @@
                 </p>
 
                 <div class="d-flex flex-column flex-sm-row gap-2">
-                    <a href="agregarSucursal.jsp"
+                    <a href="${pageContext.request.contextPath}/admin?action=sucursal"
                        class="btn btn-cafe flex-grow-1 rounded-4 py-3 px-4 fw-semibold d-flex justify-content-between align-items-center">
                         <span>Agregar sucursal</span>
                         <span>&rarr;</span>
@@ -141,8 +141,7 @@
                 </p>
 
                 <div class="d-flex flex-column flex-sm-row gap-2">
-                    <!-- Si cargas sucursales desde un Servlet antes de abrir la vista, cambia href a: ${pageContext.request.contextPath}/usuarios?action=nuevoEmpleado -->
-                    <a href="${pageContext.request.contextPath}/usuario?action=empleado"
+                    <a href="${pageContext.request.contextPath}/admin?action=empleado"
                        class="btn btn-cafe flex-grow-1 rounded-4 py-3 px-4 fw-semibold d-flex justify-content-between align-items-center">
                         <span>Agregar empleado</span>
                         <span>&rarr;</span>

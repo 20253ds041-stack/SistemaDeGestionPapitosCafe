@@ -27,50 +27,43 @@
                     Registra una nueva ubicación de The Papito's Cafe para recibir pedidos.
                 </p>
 
-                <form action="${pageContext.request.contextPath}/sucursales?action=registrar" method="POST">
-                    <!-- Nombre de la sucursal -->
-                    <div class="mb-3">
-                        <label for="txtNombreSucursal" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
-                            Nombre de la sucursal
+                <form action="${pageContext.request.contextPath}/admin"  method="POST">
+                    <input type="hidden" name="accion" value="registrar">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="txtEstado" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
+                                Estado
+                            </label>
+                            <input type="text" id="txtEstado" name="txtEstado" required
+                                   value="${sucursal.estado}"
+                                   class="form-control rounded-4 p-3 shadow-none"
+                                   style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);"
+                                   placeholder="Ej. Morelos">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="txtMunicipio" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
+                                Municipio
+                            </label>
+                            <input type="text" id="txtMunicipio" name="txtMunicipio" required
+                                   value="${sucursal.municipio}"
+                                   class="form-control rounded-4 p-3 shadow-none"
+                                   style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);"
+                                   placeholder="Ej. Cuernavaca">
+                        </div>
+                    </div>
+
+                    <!-- Calle y número -->
+                    <div class="mb-4">
+                        <label for="txtCalle" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
+                            Calle y número
                         </label>
-                        <input type="text" id="txtNombreSucursal" name="txtNombreSucursal" required
+                        <input type="text" id="txtCalle" name="txtCalle" required
+                               value="${sucursal.calle}"
                                class="form-control rounded-4 p-3 shadow-none"
                                style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);"
-                               placeholder="Ej. Sucursal Centro Histórico">
-                    </div>
-
-                    <!-- Dirección -->
-                    <div class="mb-3">
-                        <label for="txtDireccion" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
-                            Dirección completa
-                        </label>
-                        <textarea id="txtDireccion" name="txtDireccion" rows="2" required
-                                  class="form-control rounded-4 p-3 shadow-none"
-                                  style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);"
-                                  placeholder="Calle, número, colonia y código postal"></textarea>
-                    </div>
-
-                    <!-- Teléfono y Horario en la misma fila -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="txtTelefono" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
-                                Teléfono de contacto
-                            </label>
-                            <input type="tel" id="txtTelefono" name="txtTelefono" required
-                                   class="form-control rounded-4 p-3 shadow-none"
-                                   style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);"
-                                   placeholder="Ej. 777 123 4567">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="txtHorario" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
-                                Horario de atención
-                            </label>
-                            <input type="text" id="txtHorario" name="txtHorario" required
-                                   class="form-control rounded-4 p-3 shadow-none"
-                                   style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);"
-                                   placeholder="Ej. Lun - Dom: 7:00 AM - 9:00 PM">
-                        </div>
+                               placeholder="Ej. Av. Central 124">
                     </div>
 
                     <!-- Botones de acción -->

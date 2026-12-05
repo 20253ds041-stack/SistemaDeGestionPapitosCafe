@@ -33,4 +33,17 @@ public class SucursalDao {
         }
         return listaSucursales;
     }
+
+    public boolean registrar(SucursalBean sucursal){
+        try(Connection conexion= Conexion.getConexion();
+            PreparedStatement prs=conexion.prepareStatement(sql_agregar_sucursal)
+        ){
+            prs.setString(1,sucursal.getEstado());
+            prs.setString(2,sucursal.getMunicipio());
+            prs.setString(3,sucursal.getCalle());
+            return prs.executeUpdate()>0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

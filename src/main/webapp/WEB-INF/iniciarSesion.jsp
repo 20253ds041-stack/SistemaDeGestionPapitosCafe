@@ -41,6 +41,11 @@
                     <h1 class="fw-bold mb-4" style="color: #2B1E16; font-family: 'Playfair Display', serif; font-size: 2.35rem;">
                         Iniciar sesión.
                     </h1>
+                    <c:if test="${not empty mensajeExito}">
+                        <div class="alert alert-success rounded-4 border-0 shadow-sm mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>${mensajeExito}
+                        </div>
+                    </c:if>
                     <c:if test="${not empty errorLogin}">
                         <div class="banner" style="border-left: 4px solid #c0392b; background: #fdecea;">
                             <div><b>⚠ ${errorLogin}</b></div>

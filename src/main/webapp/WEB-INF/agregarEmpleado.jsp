@@ -27,8 +27,12 @@
                 <p class="text-muted mb-4" style="font-size: 0.95rem;">
                     Crea una cuenta operativa para baristas, cajeros o encargados de sucursal.
                 </p>
-
-                <form action="${pageContext.request.contextPath}/usuario"  method="POST">
+                <c:if test="${not empty errorRegistro}">
+                    <div class="banner" style="border-left: 4px solid #c0392b; background: #fdecea;">
+                        <div><b>⚠ ${errorRegistro}</b></div>
+                    </div>
+                </c:if>
+                <form action="${pageContext.request.contextPath}/admin"  method="POST">
                     <input type="hidden" name="accion" value="registrar">
                     <!-- Nombres y Apellidos -->
                     <div class="row g-3 mb-3">
@@ -70,7 +74,7 @@
                             <label for="cmbRol" class="form-label fw-semibold mb-2" style="color: #2B1E16; font-size: 0.9rem;">
                                 Puesto / Rol
                             </label>
-                            <select id="cmbRol" name="cmbRol" required
+                            <select id="txtPuesto" name="txtPuesto" required
                                     class="form-select rounded-4 p-3 shadow-none"
                                     style="background-color: #FAF8F5; border: 1px solid rgba(43, 30, 22, 0.15);">
                                 <option value="" selected disabled>Selecciona un rol...</option>
@@ -117,7 +121,7 @@
                                 style="background-color: #3C2A21; color: #FAF8F5;">
                             Registrar empleado
                         </button>
-                        <a href="adminPanel.jsp" class="btn rounded-4 py-3 px-4 fw-semibold text-center"
+                        <a href="${pageContext.request.contextPath}/admin?action=empleado" class="btn rounded-4 py-3 px-4 fw-semibold text-center"
                            style="background-color: #F3EAE0; color: #3C2A21;">
                             Cancelar
                         </a>
