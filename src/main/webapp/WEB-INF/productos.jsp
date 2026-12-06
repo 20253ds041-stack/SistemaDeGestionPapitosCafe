@@ -57,7 +57,7 @@
                             <small class="texto-terracota fw-bold d-block" style="font-size: 0.65rem; line-height: 1;">PIDIENDO DESDE</small>
                             <select name="idSucursal" class="form-select border-0 shadow-none p-0 fw-bold bg-transparent" style="font-size: 0.9rem;">
                                 <c:choose>
-                                    <c:when test="${not empty sucursales and not empty sucursales.iterator}">
+                                    <c:when test="${not empty sucursales and sucursales.iterator.hasNext()}">
                                         <c:forEach var="suc" items="${sucursales.iterator}">
                                             <option value="${suc.id}" ${suc.id == idSucursalSeleccionada ? 'selected' : ''}>
                                                 Papito's ${suc.municipio} - ${suc.calle}
@@ -79,10 +79,15 @@
 
             </div>
 
-            <c:if test="${param.error == 'pedido'}">
+            <c:if test="${not empty param.error or not empty requestScope.errorPedido or not empty sessionScope.errorPedido}">
                 <div class="alert alert-danger rounded-4 mb-4" role="alert">
-                    No se pudo registrar tu pedido. Verifica tu carrito e inténtalo de nuevo.
+                    <c:choose>
+                        <c:when test="${not empty requestScope.errorPedido}">${requestScope.errorPedido}</c:when>
+                        <c:when test="${not empty sessionScope.errorPedido}">${sessionScope.errorPedido}</c:when>
+                        <c:otherwise>No se pudo registrar tu pedido. Verifica tu carrito e inténtalo de nuevo.</c:otherwise>
+                    </c:choose>
                 </div>
+                <c:remove var="errorPedido" scope="session"/>
             </c:if>
 
             <!-- Encabezado y botón de Historial de pedidos -->
@@ -98,21 +103,11 @@
                 </div>
 
                 <div>
-                    <c:choose>
-                        <c:when test="${sessionScope.usuarioLogueado.rol == 'admin'}">
-                            <a href="${pageContext.request.contextPath}/admin/productos"
-                               class="btn btn-cafe rounded-pill px-4 py-2 shadow-sm fw-semibold">
-                                + Agregar producto
-                            </a>
-                        </c:when>
-                        <c:otherwise>
-                            <a href="${pageContext.request.contextPath}/PedidoServlet?action=historial"
-                               class="btn btn-light rounded-pill px-4 py-2 shadow-sm fw-semibold"
-                               style="color: #2B1E16; border: 1px solid rgba(43, 30, 22, 0.12);">
-                                Historial de pedidos &rarr;
-                            </a>
-                        </c:otherwise>
-                    </c:choose>
+                    <a href="${pageContext.request.contextPath}/PedidoServlet?action=historial"
+                       class="btn btn-light rounded-pill px-4 py-2 shadow-sm fw-semibold"
+                       style="color: #2B1E16; border: 1px solid rgba(43, 30, 22, 0.12);">
+                        Historial de pedidos &rarr;
+                    </a>
                 </div>
             </div>
 
@@ -126,7 +121,7 @@
             <div class="container px-0">
                 <div class="row g-4">
                     <c:choose>
-                        <c:when test="${not empty listp and not empty listp.iterator}">
+                        <c:when test="${not empty listp and listp.iterator.hasNext()}">
                             <c:forEach var="p" items="${listp.iterator}">
                                 <div class="col-12 col-md-6 col-lg-4 tarjeta-producto"
                                      data-categoria="${not empty p.categoria ? p.categoria.toLowerCase() : 'cafe'}">

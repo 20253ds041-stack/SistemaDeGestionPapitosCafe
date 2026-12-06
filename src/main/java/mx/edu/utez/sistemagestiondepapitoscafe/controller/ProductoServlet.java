@@ -13,7 +13,6 @@ import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.SucursalBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.ProductoService;
 
 import java.io.IOException;
-
 @WebServlet(name = "ProductoServlet", urlPatterns = {"/productos"})
 public class ProductoServlet extends HttpServlet {
 
@@ -53,6 +52,11 @@ public class ProductoServlet extends HttpServlet {
             return;
         }
 
+        if (session.getAttribute("errorPedido") != null) {
+            req.setAttribute("errorPedido", session.getAttribute("errorPedido"));
+            session.removeAttribute("errorPedido");
+        }
+
         Lista<SucursalBean> sucursales = sucursalDao.listarSucursales();
 
         long idSucursal = 1;
@@ -60,9 +64,11 @@ public class ProductoServlet extends HttpServlet {
         if (paramSucursal != null && !paramSucursal.trim().isEmpty()) {
             try {
                 idSucursal = Long.parseLong(paramSucursal.trim());
+                session.setAttribute("idSucursalCliente", idSucursal);
             } catch (NumberFormatException ignored) {}
+        } else if (session.getAttribute("idSucursalCliente") != null) {
+            idSucursal = (long) session.getAttribute("idSucursalCliente");
         } else {
-            // Toma por defecto la primera sucursal registrada en la BD
             for (SucursalBean s : sucursales) {
                 idSucursal = s.getId();
                 break;

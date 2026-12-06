@@ -27,7 +27,6 @@ public class AdminProductoServlet extends HttpServlet {
             return;
         }
 
-        // Recuperar mensajes flash de sesión si existen
         if (session.getAttribute("errorProducto") != null) {
             req.setAttribute("errorProducto", session.getAttribute("errorProducto"));
             session.removeAttribute("errorProducto");
@@ -38,7 +37,7 @@ public class AdminProductoServlet extends HttpServlet {
         }
 
         Lista<SucursalBean> sucursales = sucursalDao.listarSucursales();
-        Lista<ProductoBean> catalogoGlobal = productoService.listP(null);
+        Lista<ProductoBean> catalogoGlobal = productoService.listarTodosAdmin();
 
         String buscar = req.getParameter("buscar");
         if (buscar != null && !buscar.trim().isEmpty()) {
@@ -58,6 +57,42 @@ public class AdminProductoServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         HttpSession session = req.getSession();
 
+        String accion = req.getParameter("accion");
+        if (accion == null || accion.isBlank()) {
+            accion = "registrar";
+        }
+
+        try {
+            switch (accion) {
+                case "registrar":
+                    registrar(req, session);
+                    break;
+                case "editar":
+                    editar(req, session);
+                    break;
+                case "activar":
+                    activar(req, session);
+                    break;
+                case "desactivar":
+                    desactivar(req, session);
+                    break;
+                default:
+                    session.setAttribute("errorProducto", "Acción no válida.");
+                    break;
+            }
+        } catch (IllegalArgumentException ex) {
+            session.setAttribute("errorProducto", ex.getMessage());
+        }
+
+        res.sendRedirect(req.getContextPath() + "/admin/productos");
+    }
+    private void activar(HttpServletRequest req, HttpSession session) {
+        int id = Integer.parseInt(req.getParameter("idProducto"));
+        if (productoService.activarProducto(id)) {
+            session.setAttribute("exitoProducto", "Producto reactivado en el catálogo.");
+        }
+    }
+    private void registrar(HttpServletRequest req, HttpSession session) {
         String nombre = req.getParameter("nombre");
         String descripcion = req.getParameter("descripcion");
         String categoria = req.getParameter("categoria");
@@ -66,20 +101,35 @@ public class AdminProductoServlet extends HttpServlet {
         float precio = 0f;
         try {
             precio = Float.parseFloat(req.getParameter("precio"));
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
 
-        try {
-            boolean creado = productoService.registrarProducto(nombre, descripcion, precio, categoria, urlImagen);
-            if (creado) {
-                session.setAttribute("exitoProducto", "Producto registrado correctamente en el catálogo.");
-                res.sendRedirect(req.getContextPath() + "/admin/productos?exito=1");
-            } else {
-                session.setAttribute("errorProducto", "No se pudo guardar el producto en la base de datos.");
-                res.sendRedirect(req.getContextPath() + "/admin/productos?error=1");
-            }
-        } catch (IllegalArgumentException ex) {
-            session.setAttribute("errorProducto", ex.getMessage());
-            res.sendRedirect(req.getContextPath() + "/admin/productos?error=duplicado");
+        boolean creado = productoService.registrarProducto(nombre, descripcion, precio, categoria, urlImagen);
+        if (creado) {
+            session.setAttribute("exitoProducto", "Producto registrado correctamente en el catálogo.");
+        } else {
+            session.setAttribute("errorProducto", "No se pudo guardar el producto en la base de datos.");
+        }
+    }
+
+    private void editar(HttpServletRequest req, HttpSession session) {
+        int id = Integer.parseInt(req.getParameter("idProducto"));
+        String nombre = req.getParameter("nombre");
+        String descripcion = req.getParameter("descripcion");
+        String categoria = req.getParameter("categoria");
+        String urlImagen = req.getParameter("urlImagen");
+        float precio = Float.parseFloat(req.getParameter("precio"));
+
+        if (productoService.actualizarProducto(id, nombre, descripcion, precio, categoria, urlImagen)) {
+            session.setAttribute("exitoProducto", "Producto actualizado correctamente.");
+        }
+    }
+
+    private void desactivar(HttpServletRequest req, HttpSession session) {
+        int id = Integer.parseInt(req.getParameter("idProducto"));
+
+        if (productoService.desactivarProducto(id)) {
+            session.setAttribute("exitoProducto", "Producto retirado del catálogo activo.");
         }
     }
 }

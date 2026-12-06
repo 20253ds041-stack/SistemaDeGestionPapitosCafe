@@ -174,5 +174,50 @@ public class ProductoService {
 
         return dao.insertarProducto(nuevo);
     }
+    public Lista<ProductoBean> listarTodosAdmin() {
+        Lista<ProductoBean> respuesta = dao.listaTodosAdmin();
+        return (respuesta != null) ? respuesta : new Lista<>();
+    }
+
+    public boolean activarProducto(int id) {
+        ProductoBean producto = dao.obtenerPorId(id);
+        if (producto == null) {
+            throw new IllegalArgumentException("El producto no existe.");
+        }
+        producto.activar();
+        return dao.cambiarEstado(id, producto.isActivo());
+    }
+    public ProductoBean obtenerPorId(int id) {
+        return dao.obtenerPorId(id);
+    }
+
+    public boolean actualizarProducto(int id, String nombre, String descripcion, float precio, String categoria, String urlImagen) {
+        ProductoBean actual = dao.obtenerPorId(id);
+        if (actual == null) {
+            throw new IllegalArgumentException("El producto no existe.");
+        }
+        if (nombre != null && dao.existeOtroConNombre(nombre, id)) {
+            throw new IllegalArgumentException("Ya existe otro producto con el nombre \"" + nombre.trim() + "\".");
+        }
+
+        actual.setNombre(nombre);
+        actual.setDesc(descripcion);
+        actual.setPrecio(precio);
+        actual.setCategoria(categoria);
+        if (urlImagen != null && !urlImagen.trim().isEmpty()) {
+            actual.setImg(urlImagen);
+        }
+
+        return dao.actualizarProducto(actual);
+    }
+
+    public boolean desactivarProducto(int id) {
+        ProductoBean producto = dao.obtenerPorId(id);
+        if (producto == null) {
+            throw new IllegalArgumentException("El producto no existe.");
+        }
+        producto.desactivar();
+        return dao.cambiarEstado(id, producto.isActivo());
+    }
 
 }
