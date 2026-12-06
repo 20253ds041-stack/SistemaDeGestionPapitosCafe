@@ -136,7 +136,7 @@
                         </td>
                         <td>${suc.calle}</td>
                         <td class="text-end">
-                            <a href="${pageContext.request.contextPath}/sucursal?action=editar&id=${suc.id}"
+                            <a href="${pageContext.request.contextPath}/admin?action=editarSucursal&id=${suc.id}"
                                class="btn btn-outline-cafe btn-sm rounded-3 px-3 py-2 fw-medium d-inline-flex align-items-center gap-1">
                                 <i class="bi bi-pencil-square"></i>
                                 Editar

@@ -93,4 +93,20 @@ public class ProductoDao {
             return false;
         }
     }
+
+    public boolean existePorNombre(String nombre) {
+        String sql = "SELECT 1 FROM Catalogo WHERE LOWER(TRIM(nombre_product)) = LOWER(TRIM(?)) LIMIT 1";
+
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement prs = conexion.prepareStatement(sql)) {
+
+            prs.setString(1, nombre);
+
+            try (ResultSet rs = prs.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

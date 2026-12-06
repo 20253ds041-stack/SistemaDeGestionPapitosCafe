@@ -4,6 +4,12 @@ import mx.edu.utez.sistemagestiondepapitoscafe.dao.ProductoDao;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.ListaDoble;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean;
+import mx.edu.utez.sistemagestiondepapitoscafe.util.Conexion;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class ProductoService {
 
@@ -124,10 +130,40 @@ public class ProductoService {
         return resultados;
     }
 
-    public boolean registrarProducto(String nombre, String descripcion, float precio, String categoria, String urlImagen) {
-        if (nombre == null || nombre.trim().isEmpty() || precio <= 0) {
+    public boolean existeProductoConNombre(String nombre) {
+        if (nombre == null || nombre.trim().isEmpty()) {
             return false;
         }
+        // 1. Validación directa en BD (mayúsculas/minúsculas)
+        if (dao.existePorNombre(nombre)) {
+            return true;
+        }
+        // 2. Validación normalizada (acentos y apóstrofes) sobre el catálogo activo
+        String objetivo = normalizar(nombre);
+        Lista<ProductoBean> todos = dao.listaProductos(null);
+        if (todos != null) {
+            var it = todos.getIterator();
+            while (it.hasNext()) {
+                ProductoBean prod = it.next();
+                if (normalizar(prod.getNombre()).equals(objetivo)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean registrarProducto(String nombre, String descripcion, float precio, String categoria, String urlImagen) {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre del producto es obligatorio.");
+        }
+        if (precio <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor a $0.00.");
+        }
+        if (existeProductoConNombre(nombre)) {
+            throw new IllegalArgumentException("Ya existe un producto registrado con el nombre \"" + nombre.trim() + "\".");
+        }
+
         ProductoBean nuevo = new ProductoBean();
         nuevo.setNombre(nombre.trim());
         nuevo.setDesc(descripcion != null ? descripcion.trim() : "");

@@ -36,7 +36,6 @@
         <!-- Lado izquierdo: Catálogo global -->
         <div class="col-lg-8 p-4 p-lg-5 border-end" style="background-color: #FAF8F5;">
             <div class="row g-3 align-items-center mb-5">
-
                 <!-- Buscador + Botón Buscar (Búsqueda binaria) -->
                 <div class="col-md-6">
                     <form action="${pageContext.request.contextPath}/admin/productos" method="GET" class="d-flex gap-2">
@@ -48,37 +47,7 @@
                         </button>
                     </form>
                 </div>
-
-                <!-- Sucursales + Botón Ir -->
-                <div class="col-md-6">
-                    <form action="${pageContext.request.contextPath}/admin/productos" method="GET" class="d-flex gap-2">
-                        <div class="caja-blanca px-3 py-1 d-flex flex-column justify-content-center flex-grow-1" style="height: 50px;">
-                            <small class="texto-terracota fw-bold d-block" style="font-size: 0.65rem; line-height: 1;">SUCURSALES ACTIVAS</small>
-                            <select name="idSucursal" class="form-select border-0 shadow-none p-0 fw-bold bg-transparent" style="font-size: 0.9rem;">
-                                <c:forEach var="suc" items="${listaSucursales.iterator}">
-                                    <option value="${suc.id}" ${suc.id == idSucursalSeleccionada ? 'selected' : ''}>
-                                        Papito's ${suc.municipio} - ${suc.calle}
-                                    </option>
-                                </c:forEach>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-cafe rounded-4 px-4 fw-semibold" style="height: 50px;">
-                            Ir
-                        </button>
-                    </form>
-                </div>
             </div>
-
-            <c:if test="${param.exito == '1'}">
-                <div class="alert alert-success rounded-4 mb-4">
-                    Producto agregado al catálogo global. Ya está disponible para todas las sucursales.
-                </div>
-            </c:if>
-            <c:if test="${param.error == '1'}">
-                <div class="alert alert-danger rounded-4 mb-4">
-                    Verifica que el nombre y el precio sean válidos.
-                </div>
-            </c:if>
 
             <!-- Encabezado Admin + Botón Clientes -->
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
@@ -92,10 +61,6 @@
                     <p class="text-muted mb-0">Los productos agregados aquí aparecen en todas las sucursales.</p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="${pageContext.request.contextPath}/BaristaServlet?idSucursal=${not empty idSucursalSeleccionada ? idSucursalSeleccionada : 1}"
-                       class="btn btn-cafe rounded-pill px-4 py-2 shadow-sm fw-semibold">
-                        Atender órdenes
-                    </a>
                     <a href="${pageContext.request.contextPath}/usuario?action=listarClientes"
                        class="btn btn-light rounded-pill px-4 py-2 shadow-sm fw-semibold"
                        style="color: #2B1E16; border: 1px solid rgba(43, 30, 22, 0.12);">
@@ -165,6 +130,20 @@
                     <strong class="d-block mb-1" style="font-size: 0.9rem;">Disponible en todas las sucursales</strong>
                     <small class="text-muted">Al guardarlo, cada sucursal podrá asignarle sus existencias.</small>
                 </div>
+
+                <c:if test="${not empty errorProducto}">
+                    <div class="alert alert-danger rounded-4 border-0 mb-3"
+                         style="border-left: 4px solid #c0392b; background: #fdecea; color: #7f1d1d;">
+                        <b>⚠ ${errorProducto}</b>
+                    </div>
+                </c:if>
+
+                <c:if test="${not empty exitoProducto}">
+                    <div class="alert alert-success rounded-4 border-0 mb-3"
+                         style="border-left: 4px solid #2e7d32; background: #edf7ed; color: #1b5e20;">
+                        <b>✓ ${exitoProducto}</b>
+                    </div>
+                </c:if>
 
                 <form action="${pageContext.request.contextPath}/admin/productos" method="POST">
                     <div class="mb-3">
