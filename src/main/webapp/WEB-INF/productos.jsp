@@ -57,8 +57,8 @@
                             <small class="texto-terracota fw-bold d-block" style="font-size: 0.65rem; line-height: 1;">PIDIENDO DESDE</small>
                             <select name="idSucursal" class="form-select border-0 shadow-none p-0 fw-bold bg-transparent" style="font-size: 0.9rem;">
                                 <c:choose>
-                                    <c:when test="${not empty listaSucursales and not empty listaSucursales.iterator}">
-                                        <c:forEach var="suc" items="${listaSucursales.iterator}">
+                                    <c:when test="${not empty sucursales and not empty sucursales.iterator}">
+                                        <c:forEach var="suc" items="${sucursales.iterator}">
                                             <option value="${suc.id}" ${suc.id == idSucursalSeleccionada ? 'selected' : ''}>
                                                 Papito's ${suc.municipio} - ${suc.calle}
                                             </option>

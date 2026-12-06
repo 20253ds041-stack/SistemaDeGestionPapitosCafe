@@ -1,6 +1,7 @@
 package mx.edu.utez.sistemagestiondepapitoscafe.service;
 
 import mx.edu.utez.sistemagestiondepapitoscafe.dao.UsuarioDao;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.BaristaDto;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
 public class UsuarioService {
 
@@ -66,5 +67,33 @@ public class UsuarioService {
         }
         return idUsuario;
     }
+    
+    public boolean actualizarEmpleado(long idUsuario, String nombre, String apellido, String correo, int idSucursal) {
+        if (idUsuario <= 0) {
+            throw new IllegalArgumentException("Empleado no válido.");
+        }
+        if (nombre == null || nombre.trim().length() < 2) {
+            throw new IllegalArgumentException("El nombre debe tener al menos 2 caracteres.");
+        }
+        if (apellido == null || apellido.trim().length() < 2) {
+            throw new IllegalArgumentException("El apellido debe tener al menos 2 caracteres.");
+        }
+        if (correo == null || !correo.trim().contains("@")) {
+            throw new IllegalArgumentException("Ingresa un correo electrónico válido.");
+        }
+        if (idSucursal <= 0) {
+            throw new IllegalArgumentException("Selecciona una sucursal válida.");
+        }
 
+        boolean usuarioActualizado = dao.actualizarUsuario(idUsuario, nombre.trim(), apellido.trim(), null, correo.trim());
+        if (!usuarioActualizado) {
+            throw new IllegalArgumentException("No se pudo actualizar la información (verifica que el correo no esté duplicado).");
+        }
+
+        return dao.actualizarSucursalEmpleado(idUsuario, idSucursal);
+    }
+
+    public BaristaDto obtenerEmpleadoPorId(long idUsuario) {
+        return dao.obtenerEmpleadoPorId(idUsuario);
+    }
 }

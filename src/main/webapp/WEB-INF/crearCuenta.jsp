@@ -18,7 +18,7 @@
     <div class="row g-0" style="min-height: calc(100vh - 117px);">
         <!-- Imagen / lado izquierdo -->
         <div class="col-lg-5 position-relative d-none d-lg-block">
-            <img src="../imgStaticas/icedMatcha.png" class="w-100 h-100 position-absolute top-0 start-0"
+            <img src="${pageContext.request.contextPath}/imgStaticas/icedMatcha.png" class="w-100 h-100 position-absolute top-0 start-0"
                  style="object-fit: cover; filter: brightness(0.70);" alt="Iced Matcha">
             <div class="position-absolute bottom-0 start-0 p-4 p-lg-5 text-white">
                 <h1 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif; font-size: 2.3rem; line-height: 1.2;">

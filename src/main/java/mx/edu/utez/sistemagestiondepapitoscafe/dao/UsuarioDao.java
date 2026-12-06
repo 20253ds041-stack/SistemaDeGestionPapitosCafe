@@ -1,5 +1,6 @@
 package mx.edu.utez.sistemagestiondepapitoscafe.dao;
 
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.BaristaDto;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.util.Conexion;
 
@@ -178,6 +179,44 @@ public class UsuarioDao {
             e.printStackTrace();
             return false;
         }
+    }
+    public boolean actualizarSucursalEmpleado(long idUsuario, int idSucursal) {
+        String sql = "UPDATE Empleado SET id_sucursal = ? WHERE id_usuario = ?";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idSucursal);
+            ps.setLong(2, idUsuario);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public BaristaDto obtenerEmpleadoPorId(long idUsuario) {
+        String sql = "SELECT u.id, e.codigoEmpleado, u.nombre, u.apellido, u.correo, e.id_sucursal " +
+                "FROM Usuario u " +
+                "INNER JOIN Empleado e ON u.id = e.id_usuario " +
+                "WHERE u.id = ? LIMIT 1";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    BaristaDto dto = new BaristaDto();
+                    dto.setId(rs.getLong("id"));
+                    dto.setCodigoEmpleado(rs.getString("codigoEmpleado"));
+                    dto.setNombre(rs.getString("nombre"));
+                    dto.setApellido(rs.getString("apellido"));
+                    dto.setCorreo(rs.getString("correo"));
+                    dto.setIdSucursal(rs.getLong("id_sucursal"));
+                    return dto;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
     private void hacerRollback(Connection con) {
         if (con != null) {

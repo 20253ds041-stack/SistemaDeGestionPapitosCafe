@@ -7,15 +7,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.BaristaDto;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.ProductoService;
+import mx.edu.utez.sistemagestiondepapitoscafe.service.SucursalService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.UsuarioService;
 
 import java.io.IOException;
 @WebServlet(name = "UsuarioServlet", urlPatterns = {"/usuario"})
 public class UsuarioServlet extends HttpServlet {
     private final UsuarioService service = new UsuarioService();
-
+    private final SucursalService sucursalService=new SucursalService();
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String action = req.getParameter("action");
@@ -36,6 +38,17 @@ public class UsuarioServlet extends HttpServlet {
                 break;
             case "cliente":
                 req.getRequestDispatcher("/WEB-INF/crearCuenta.jsp").forward(req, res);
+                break;
+            case "editarEmpleado":
+                long idEmp = Long.parseLong(req.getParameter("id"));
+                BaristaDto empleado = service.obtenerEmpleadoPorId(idEmp);
+                if (empleado == null) {
+                    res.sendRedirect(req.getContextPath() + "/admin?action=empleado");
+                    return;
+                }
+                req.setAttribute("empleado", empleado);
+                req.setAttribute("sucursales", sucursalService.listarSucursales());
+                req.getRequestDispatcher("/WEB-INF/editarEmpleado.jsp").forward(req, res);
                 break;
             case "cerrarSesion":
                 if (session != null) {
@@ -65,6 +78,9 @@ public class UsuarioServlet extends HttpServlet {
                 break;
             case "registrar":
                 registrarCliente(req, res);
+                break;
+            case "actualizarEmpleado":
+                actualizarEmpleado(req, res);
                 break;
             default:
                 req.getRequestDispatcher("/WEB-INF/iniciarSesion.jsp").forward(req, res);
@@ -126,11 +142,34 @@ public class UsuarioServlet extends HttpServlet {
                 ProductoService productoService = new ProductoService();
                 Lista listp = productoService.listP(null);
                 req.setAttribute("listp", listp);
+                req.setAttribute("sucursales", sucursalService.listarSucursales());
                 req.getRequestDispatcher("/WEB-INF/productos.jsp").forward(req, res);
                 break;
             default:
                 res.sendRedirect(req.getContextPath() + "/productos");
                 break;
+        }
+    }
+    private void actualizarEmpleado(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        long idUsuario = Long.parseLong(req.getParameter("idUsuario"));
+        String nombre = req.getParameter("txtNombres");
+        String apellido = req.getParameter("txtApellidos");
+        String correo = req.getParameter("txtEmail");
+
+        int idSucursal = 0;
+        try {
+            idSucursal = Integer.parseInt(req.getParameter("idSucursal"));
+        } catch (NumberFormatException ignored) {}
+
+        try {
+            service.actualizarEmpleado(idUsuario, nombre, apellido, correo, idSucursal);
+            req.getSession().setAttribute("mensajeExito", "Datos del empleado actualizados correctamente.");
+            res.sendRedirect(req.getContextPath() + "/admin?action=empleado");
+        } catch (IllegalArgumentException ex) {
+            req.setAttribute("errorEdicion", ex.getMessage());
+            req.setAttribute("empleado", service.obtenerEmpleadoPorId(idUsuario));
+            req.setAttribute("sucursales", sucursalService.listarSucursales());
+            req.getRequestDispatcher("/WEB-INF/editarEmpleado.jsp").forward(req, res);
         }
     }
 }

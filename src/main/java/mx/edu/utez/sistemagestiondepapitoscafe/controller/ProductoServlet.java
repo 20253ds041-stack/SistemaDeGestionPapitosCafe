@@ -76,7 +76,7 @@ public class ProductoServlet extends HttpServlet {
             listp = productoService.buscarBinaria(listp, buscar);
         }
 
-        req.setAttribute("listaSucursales", sucursales);
+        req.setAttribute("sucursales", sucursales);
         req.setAttribute("idSucursalSeleccionada", idSucursal);
         req.setAttribute("textoBuscado", buscar != null ? buscar : "");
         req.setAttribute("listp", listp);
