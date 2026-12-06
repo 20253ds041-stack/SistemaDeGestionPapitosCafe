@@ -3,9 +3,13 @@
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Inventario" %>
 <%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido" %>
+<%@ page import="mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean" %>
 <%
     ListaEnlazada<Pedido> listaPedidos = (ListaEnlazada<Pedido>) request.getAttribute("listaPedidos");
     ListaEnlazada<Inventario> listaInventario = (ListaEnlazada<Inventario>) request.getAttribute("listaInventario");
+    Lista<ProductoBean> listaCatalogo = (Lista<ProductoBean>) request.getAttribute("listaCatalogo");
+    Object idSucursalAttr = request.getAttribute("idSucursal");
+    int idSucursalActual = (idSucursalAttr != null) ? Integer.parseInt(idSucursalAttr.toString()) : 1;
 
     int cntPendientes = 0, cntPreparacion = 0, cntListas = 0, cntCompletadas = 0;
     int totalOrdenes = 0;
@@ -107,14 +111,18 @@
 
     <!-- Pestañas -->
     <div class="d-flex gap-3 border-bottom mb-4">
-        <button type="button" class="tab-btn active" onclick="cambiarTab(this, 'panelOrdenes')">
+        <button type="button" id="btnTabOrdenes" class="tab-btn active" onclick="cambiarTab(this, 'panelOrdenes')">
             <i class="bi bi-grid"></i>
             <span>Tablero de órdenes</span>
             <span class="badge rounded-pill" style="background-color: #c86d51; font-size: 0.72rem;"><%= ordenesActivas %></span>
         </button>
-        <button type="button" class="tab-btn" onclick="cambiarTab(this, 'panelInventario')">
+        <button type="button" id="btnTabInventario" class="tab-btn" onclick="cambiarTab(this, 'panelInventario')">
             <i class="bi bi-box-seam"></i>
             <span>Inventario</span>
+        </button>
+        <button type="button" id="btnTabCatalogo" class="tab-btn" onclick="cambiarTab(this, 'panelCatalogo')">
+            <i class="bi bi-journal-plus"></i>
+            <span>Catálogo</span>
         </button>
     </div>
 
@@ -384,9 +392,9 @@
                         <td class="text-capitalize text-muted"><%= inv.getCategoria() %></td>
                         <td>$<%= String.format("%.2f", inv.getPrecio()) %></td>
                         <td>
-                                <span class="badge rounded-pill px-3 py-2 <%= inv.getCantidad() <= 5 ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success" %>">
-                                    <%= inv.getCantidad() %> uds.
-                                </span>
+                            <span class="badge rounded-pill px-3 py-2 <%= inv.getCantidad() <= 5 ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success" %>">
+                                <%= inv.getCantidad() %> uds.
+                            </span>
                         </td>
                     </tr>
                     <%
@@ -400,6 +408,92 @@
         </div>
     </div>
 
+    <!-- Vista: Catálogo -->
+    <div id="panelCatalogo" class="seccion-tab d-none">
+        <div class="caja-blanca p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="fuente-titulo fw-bold mb-1">Catálogo</h3>
+                    <p class="text-muted small mb-0">Presiona <strong>+</strong> para agregar existencias a esta sucursal.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr class="text-muted small text-uppercase">
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th class="text-end">Existencias</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <%
+                        if (listaCatalogo != null) {
+                            for (ProductoBean prod : listaCatalogo) {
+                    %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= prod.getNombre() %></div>
+                            <small class="text-muted"><%= prod.getDesc() != null ? prod.getDesc() : "" %></small>
+                        </td>
+                        <td class="text-capitalize text-muted"><%= prod.getCategoria() %></td>
+                        <td class="fw-bold texto-terracota">$<%= String.format("%.2f", prod.getPrecio()) %></td>
+                        <td class="text-end">
+                            <button type="button"
+                                    class="btn btn-cafe btn-sm rounded-3 px-3 py-1 fw-bold"
+                                    data-id="<%= prod.getId() %>"
+                                    data-nombre="<%= prod.getNombre() %>"
+                                    onclick="abrirModalCantidad(this)">
+                                +
+                            </button>
+                        </td>
+                    </tr>
+                    <%
+                            }
+                        }
+                    %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Agregar Cantidad -->
+<div class="modal fade" id="modalCantidad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form action="BaristaServlet" method="POST">
+                <input type="hidden" name="accion" value="agregarStock">
+                <input type="hidden" name="idCatalogo" id="modalIdCatalogo" value="">
+                <input type="hidden" name="idSucursal" value="<%= idSucursalActual %>">
+
+                <div class="modal-body text-center p-4">
+                    <small class="texto-terracota fw-bold text-uppercase" style="letter-spacing: 0.1em;">
+                        Agregar al inventario
+                    </small>
+                    <h5 id="modalNombreProducto" class="fuente-titulo fw-bold mt-1 mb-3">Producto</h5>
+
+                    <label for="inputCantidad" class="form-label fw-semibold small text-muted">Cantidad</label>
+                    <input type="number" id="inputCantidad" name="cantidad" value="10" min="1" required
+                           class="form-control form-control-lg text-center fw-bold rounded-3 mx-auto mb-4"
+                           style="max-width: 130px;">
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-detalles rounded-3 px-4 fw-semibold"
+                                data-bs-dismiss="modal">
+                            No
+                        </button>
+                        <button type="submit" class="btn btn-cafe rounded-3 px-4 fw-semibold">
+                            Sí
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -410,6 +504,22 @@
         document.querySelectorAll('.seccion-tab').forEach(p => p.classList.add('d-none'));
         document.getElementById(idPanel).classList.remove('d-none');
     }
+
+    function abrirModalCantidad(btn) {
+        document.getElementById('modalIdCatalogo').value = btn.getAttribute('data-id');
+        document.getElementById('modalNombreProducto').textContent = btn.getAttribute('data-nombre');
+        document.getElementById('inputCantidad').value = 10;
+
+        const modal = new bootstrap.Modal(document.getElementById('modalCantidad'));
+        modal.show();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('tab') === 'catalogo') {
+            cambiarTab(document.getElementById('btnTabCatalogo'), 'panelCatalogo');
+        }
+    });
 </script>
 </body>
 </html>

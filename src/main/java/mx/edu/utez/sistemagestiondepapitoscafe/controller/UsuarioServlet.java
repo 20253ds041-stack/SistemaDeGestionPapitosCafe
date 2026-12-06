@@ -7,11 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
-import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.ProductoBean;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
-import mx.edu.utez.sistemagestiondepapitoscafe.service.BaristaService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.ProductoService;
-import mx.edu.utez.sistemagestiondepapitoscafe.service.SucursalService;
 import mx.edu.utez.sistemagestiondepapitoscafe.service.UsuarioService;
 
 import java.io.IOException;
