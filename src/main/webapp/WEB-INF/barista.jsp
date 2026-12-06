@@ -101,12 +101,6 @@
             </h1>
             <p class="text-muted mb-0">Esto es lo que está pasando en Papito's hoy.</p>
         </div>
-        <div>
-            <span class="badge-tienda rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
-                <span class="punto-estado" style="background-color: #3a7d44;"></span>
-                Tienda abierta · En vivo
-            </span>
-        </div>
     </div>
 
     <!-- Pestañas -->
@@ -143,16 +137,6 @@
             </div>
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="caja-blanca p-3 p-lg-4 d-flex align-items-center gap-3 h-100">
-                    <div class="icono-kpi"><i class="bi bi-clock"></i></div>
-                    <div>
-                        <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.68rem;">TIEMPO PROM. PREP.</small>
-                        <div class="fw-bold fs-3 lh-sm my-1">6m 24s</div>
-                        <small class="fw-semibold" style="color: #3a7d44; font-size: 0.75rem;">Ritmo óptimo</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="caja-blanca p-3 p-lg-4 d-flex align-items-center gap-3 h-100">
                     <div class="icono-kpi"><i class="bi bi-box-seam"></i></div>
                     <div>
                         <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.68rem;">TOTAL PRODUCTOS</small>
@@ -176,8 +160,8 @@
         <!-- Cola Kanban -->
         <div class="d-flex justify-content-between align-items-end mb-3">
             <div>
-                <h2 class="fuente-titulo fw-bold h3 mb-1">Cola de órdenes en vivo</h2>
-                <p class="text-muted small mb-0">Las órdenes avanzan de izquierda a derecha · Prioridad FIFO</p>
+                <h2 class="fuente-titulo fw-bold h3 mb-1">Fila de pedidos</h2>
+                <p class="text-muted small mb-0">Las órdenes avanzan de izquierda a derecha ·</p>
             </div>
         </div>
 

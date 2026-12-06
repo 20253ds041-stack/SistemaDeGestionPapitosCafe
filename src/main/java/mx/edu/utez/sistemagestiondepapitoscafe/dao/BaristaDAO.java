@@ -66,7 +66,7 @@ public class BaristaDAO {
         ListaEnlazada<Pedido> lista = new ListaEnlazada<>();
 
         String sql = "SELECT p.id, p.id_cliente, p.id_sucursal, p.pago, p.id_empleado, p.fecha, p.total, p.estado, " +
-                "COALESCE(CONCAT(u.nombre, ' ', LEFT(COALESCE(u.apellidos, ''), 1), '.'), 'Cliente') AS nombre_cliente, " +
+                "COALESCE(u.nombre, 'Cliente') AS nombre_cliente, " +
                 "COALESCE(GROUP_CONCAT(CONCAT(t.cantidad, 'x ', cat.nombre_product) SEPARATOR ', '), 'Sin detalle') AS resumen_productos " +
                 "FROM Pedido p " +
                 "LEFT JOIN Cliente c ON p.id_cliente = c.id " +
@@ -75,7 +75,7 @@ public class BaristaDAO {
                 "LEFT JOIN Ticket t ON comp.id = t.id_comprobante " +
                 "LEFT JOIN Catalogo cat ON t.id_producto = cat.id " +
                 "WHERE p.id_sucursal = ? " +
-                "GROUP BY p.id, p.id_cliente, p.id_sucursal, p.pago, p.id_empleado, p.fecha, p.total, p.estado, u.nombre, u.apellidos " +
+                "GROUP BY p.id, p.id_cliente, p.id_sucursal, p.pago, p.id_empleado, p.fecha, p.total, p.estado, u.nombre " +
                 "ORDER BY p.fecha ASC";
 
         try (Connection con = Conexion.getConexion();

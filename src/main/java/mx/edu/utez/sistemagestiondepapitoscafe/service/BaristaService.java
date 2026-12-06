@@ -15,9 +15,6 @@ public class BaristaService {
     public ListaEnlazada<Pedido> obtenerPedidosSucursal(int idSucursal) {
         return baristaDAO.listarPedidosPorSucursal(idSucursal);
     }
-    public Lista<BaristaDto> listarBaristas(String busqueda) {
-        return baristaDAO.listarTodos(busqueda);
-    }
 
     public boolean agregarExistenciasSucursal(int idCatalogo, int idSucursal, int cantidad) {
         if (idCatalogo <= 0 || idSucursal <= 0 || cantidad <= 0) {
@@ -44,5 +41,8 @@ public class BaristaService {
             default:
                 return false;
         }
+    }
+    public Lista<BaristaDto> listarBaristas(String busqueda) {
+        return baristaDAO.listarTodos(busqueda);
     }
 }

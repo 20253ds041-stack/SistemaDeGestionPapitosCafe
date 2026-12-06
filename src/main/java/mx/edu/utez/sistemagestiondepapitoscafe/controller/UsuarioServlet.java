@@ -120,7 +120,7 @@ public class UsuarioServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/adminPanel.jsp").forward(req, res);
                 break;
             case "empleado":
-                req.getRequestDispatcher("/WEB-INF/barista.jsp").forward(req, res);
+                res.sendRedirect(req.getContextPath() + "/BaristaServlet");
                 break;
             case "cliente":
                 ProductoService productoService = new ProductoService();
