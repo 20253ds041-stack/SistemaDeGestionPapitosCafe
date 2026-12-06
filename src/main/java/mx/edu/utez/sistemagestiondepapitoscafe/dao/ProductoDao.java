@@ -109,4 +109,95 @@ public class ProductoDao {
             throw new RuntimeException(e);
         }
     }
+    public ProductoBean obtenerPorId(int id) {
+        String sql = "SELECT * FROM Catalogo WHERE id = ? LIMIT 1";
+
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement prs = conexion.prepareStatement(sql)) {
+
+            prs.setInt(1, id);
+
+            try (ResultSet rs = prs.executeQuery()) {
+                if (rs.next()) {
+                    return mapearProducto(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return null;
+    }
+
+    public boolean existeOtroConNombre(String nombre, int idExcluir) {
+        String sql = "SELECT 1 FROM Catalogo WHERE LOWER(TRIM(nombre_product)) = LOWER(TRIM(?)) AND id <> ? LIMIT 1";
+
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement prs = conexion.prepareStatement(sql)) {
+
+            prs.setString(1, nombre);
+            prs.setInt(2, idExcluir);
+
+            try (ResultSet rs = prs.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean actualizarProducto(ProductoBean producto) {
+        String sql = "UPDATE Catalogo SET nombre_product = ?, descripcion = ?, precio = ?, categoria = ?, url_imagen = ?, activo = ? WHERE id = ?";
+
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement prs = conexion.prepareStatement(sql)) {
+
+            prs.setString(1, producto.getNombre());
+            prs.setString(2, producto.getDesc());
+            prs.setFloat(3, producto.getPrecio());
+            prs.setString(4, producto.getCategoria());
+            prs.setString(5, producto.getImg());
+            prs.setBoolean(6, producto.isActivo());
+            prs.setInt(7, producto.getId());
+
+            return prs.executeUpdate() > 0;
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062) {
+                throw new IllegalArgumentException("Ya existe otro producto con ese nombre.");
+            }
+            throw new RuntimeException(e);
+        }
+    }
+    public Lista<ProductoBean> listaTodosAdmin() {
+        Lista<ProductoBean> listP = new Lista<>();
+        String sql = "SELECT * FROM Catalogo ORDER BY activo DESC, nombre_product ASC";
+
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement prs = conexion.prepareStatement(sql);
+             ResultSet rs = prs.executeQuery()) {
+
+            while (rs.next()) {
+                listP.insertar(mapearProducto(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return listP;
+    }
+
+    public boolean cambiarEstado(int id, boolean activo) {
+        String sql = "UPDATE Catalogo SET activo = ? WHERE id = ?";
+
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement prs = conexion.prepareStatement(sql)) {
+
+            prs.setBoolean(1, activo);
+            prs.setInt(2, id);
+
+            return prs.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
