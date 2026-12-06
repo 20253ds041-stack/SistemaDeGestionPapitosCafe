@@ -1,7 +1,6 @@
 package mx.edu.utez.sistemagestiondepapitoscafe.service;
 
 import mx.edu.utez.sistemagestiondepapitoscafe.dao.UsuarioDao;
-import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.UsuarioBean;
 public class UsuarioService {
 

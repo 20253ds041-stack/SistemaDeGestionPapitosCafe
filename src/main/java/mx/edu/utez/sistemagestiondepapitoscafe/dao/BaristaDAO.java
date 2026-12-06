@@ -1,6 +1,8 @@
 package mx.edu.utez.sistemagestiondepapitoscafe.dao;
 
+import mx.edu.utez.sistemagestiondepapitoscafe.model.Lista;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.ListaEnlazada;
+import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.BaristaDto;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Inventario;
 import mx.edu.utez.sistemagestiondepapitoscafe.model.beans.Pedido;
 import mx.edu.utez.sistemagestiondepapitoscafe.util.Conexion;
@@ -11,6 +13,54 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class BaristaDAO {
+    public Lista<BaristaDto> listarTodos(String busqueda) {
+        Lista<BaristaDto> lista = new Lista<>();
+        boolean tieneBusqueda = (busqueda != null && !busqueda.trim().isEmpty());
+
+        String sql = "SELECT u.id, e.codigoEmpleado, u.nombre, u.apellido, u.correo, u.activo, " +
+                "COALESCE(CONCAT(s.municipio, ', ', s.calle), 'Sin sucursal') AS sucursal_asignada " +
+                "FROM Usuario u " +
+                "INNER JOIN Empleado e ON u.id = e.id_usuario " +
+                "LEFT JOIN Sucursal s ON e.id_sucursal = s.id " +
+                "WHERE u.rol = 'empleado' ";
+
+        if (tieneBusqueda) {
+            sql += "AND (e.codigoEmpleado LIKE ? OR u.nombre LIKE ? OR u.apellido LIKE ? OR u.correo LIKE ?) ";
+        }
+
+        sql += "ORDER BY u.id DESC";
+
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            if (tieneBusqueda) {
+                String filtro = "%" + busqueda.trim() + "%";
+                ps.setString(1, filtro);
+                ps.setString(2, filtro);
+                ps.setString(3, filtro);
+                ps.setString(4, filtro);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    BaristaDto dto = new BaristaDto();
+                    dto.setId(rs.getLong("id"));
+                    dto.setCodigoEmpleado(rs.getString("codigoEmpleado"));
+                    dto.setNombre(rs.getString("nombre"));
+                    dto.setApellido(rs.getString("apellido"));
+                    dto.setCorreo(rs.getString("correo"));
+                    dto.setSucursalAsignada(rs.getString("sucursal_asignada"));
+                    dto.setEstado(rs.getInt("activo"));
+
+                    lista.insertar(dto);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return lista;
+    }
 
     public ListaEnlazada<Pedido> listarPedidosPorSucursal(int idSucursal) {
         ListaEnlazada<Pedido> lista = new ListaEnlazada<>();

@@ -27,8 +27,8 @@
                     Registra una nueva ubicación de The Papito's Cafe para recibir pedidos.
                 </p>
 
-                <form action="${pageContext.request.contextPath}/admin"  method="POST">
-                    <input type="hidden" name="accion" value="registrar">
+                <form action="${pageContext.request.contextPath}/admin" method="POST">
+                    <input type="hidden" name="accion" value="agregar">
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
